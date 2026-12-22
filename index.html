@@ -272,6 +272,8 @@
     .lk-ta text { fill: var(--ink); stroke-width: 0; }
   }
 </style>
+<script>/* Dev feedback tool: on with ?feedback, off with ?nofeedback. Customers never load it. */
+(function(){try{var q=location.search,k="vairum-fb-on";if(/[?&]feedback/.test(q))localStorage.setItem(k,"1");if(/[?&]nofeedback/.test(q))localStorage.removeItem(k);if(localStorage.getItem(k)){var s=document.createElement("script");s.src="feedback.js?v=1";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(s);});}}catch(e){}})();</script>
 </head>
 <body>
 
