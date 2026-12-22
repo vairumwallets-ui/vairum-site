@@ -245,7 +245,7 @@
 
   /* Flat wallet: the real upright front/back photos with cards that rise out of the top.
      Used by the hero (animated) and by "How it works" (static). */
-  .flat { position: relative; aspect-ratio: 499 / 760; }
+  .flat { position: relative; aspect-ratio: 476 / 752; }
   .flat-cards, .flat-body { position: absolute; inset: 0; }
   .flat-cards { z-index: 0; }   /* cards stay behind the wallet */
   .flat-press { position: absolute; inset: 0; z-index: 1; perspective: 1600px; }
@@ -270,17 +270,19 @@
   .hero-float { position: relative; top: 9%; height: 62%; animation: float 3.2s ease-in-out infinite alternate; }
   .hero .flat { height: 100%; container-type: size; animation: heroEnter var(--loop) cubic-bezier(.3,.7,.3,1) infinite; }
   .hero .flat-press { animation: heroPress var(--loop) infinite; }
-  .hero .flat-body { animation: heroSpin var(--loop) infinite; }
+  .hero .flat-body, .hero .flat-press > .flat-cards { animation: heroSpin var(--loop) infinite; }
+  /* The cards are not inside the 3D box: crossing planes make browsers flicker. They sit in their own layer,
+     painted behind the box and turned exactly like it, so only the part above the wallet shows. */
   /* Thickness: 12 mm on a 68 mm wide wallet = 17.6% of the width */
   .hero .face.front { transform: translateZ(8.8cqw); }
   .hero .face.back { transform: rotateY(180deg) translateZ(8.8cqw); }
   .side { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .side.l, .side.r { top: .5%; height: 98.5%; width: 17.6cqw; left: calc(50% - 8.8cqw); background: var(--side); }
-  .side.l { transform: rotateY(-90deg) translateZ(49cqw); }
-  .side.r { transform: rotateY(90deg) translateZ(49cqw); }
-  .side.t, .side.b { left: .5%; width: 98%; height: 17.6cqw; top: calc(50% - 8.8cqw); background: #2b2b2d; box-shadow: inset 0 0 0 3px var(--leather); }
-  .side.t { transform: rotateX(90deg) translateZ(49.6cqh); }
-  .side.b { transform: rotateX(-90deg) translateZ(49.6cqh); }
+  .side.l, .side.r { top: .25%; height: 99.5%; width: 17.8cqw; left: calc(50% - 8.9cqw); background: var(--side); }
+  .side.l { transform: rotateY(-90deg) translateZ(49.6cqw); }
+  .side.r { transform: rotateY(90deg) translateZ(49.6cqw); }
+  .side.t, .side.b { left: .4%; width: 99.2%; height: 17.8cqw; top: calc(50% - 8.9cqw); background: #2b2b2d; box-shadow: inset 0 0 0 3px var(--leather); }
+  .side.t { transform: rotateX(90deg) translateZ(49.75cqh); }
+  .side.b { transform: rotateX(-90deg) translateZ(49.75cqh); }
   .side.l::after, .side.r::after { content: ""; position: absolute; inset: 2% 18%; border-left: 1px dashed rgba(255,255,255,.18); border-right: 1px dashed rgba(255,255,255,.18); }
   .hero .flat[data-c="black"] { --leather: #1e1e1e; --side: linear-gradient(90deg, #121212, #2a2a2a 50%, #121212); }
   .hero .flat[data-c="brown"] { --leather: #7d4120; --side: linear-gradient(90deg, #5e2f15, #8e4c27 50%, #5e2f15); }
@@ -422,7 +424,7 @@
     .lk-mark text, .lk-en, .lk-ta text { opacity: 1; }
     .lk-ta text { fill: var(--ink); stroke-width: 0; }
     .hero .card, .hero-copy { opacity: 1; }
-    .hero .flat-body { transform: rotateX(-8deg) rotateY(-20deg); }
+    .hero .flat-body, .hero .flat-press > .flat-cards { transform: rotateX(-8deg) rotateY(-20deg); }
     .hero-ring { display: none; }
   }
 </style>
@@ -465,7 +467,7 @@
     <div class="hero-stage" aria-hidden="true">
       <div class="hero-float">
         <span class="hero-shadow"></span>
-        <div class="flat" data-flat data-c="black"><div class="flat-press"><div class="flat-body"><div class="flat-cards"><i class="card" style="--i:0;--bg:#2f3640" data-dark></i><i class="card" style="--i:1;--bg:#dfe3e6"></i><i class="card" style="--i:2;--bg:#9dbfa5"></i><i class="card" style="--i:3;--bg:#f3f3f0"></i><i class="card" style="--i:4;--bg:#7aa0d4"></i><i class="card" style="--i:5;--bg:#ece6d6"></i><i class="card" style="--i:6;--bg:#c9d2dc"></i></div><div class="face front" data-face="front"></div><div class="face back" data-face="back"></div><i class="side l"></i><i class="side r"></i><i class="side t"></i><i class="side b"></i></div></div><span class="hero-ring"></span></div>
+        <div class="flat" data-flat data-c="black"><div class="flat-press"><div class="flat-cards"><i class="card" style="--i:0;--bg:#2f3640" data-dark></i><i class="card" style="--i:1;--bg:#dfe3e6"></i><i class="card" style="--i:2;--bg:#9dbfa5"></i><i class="card" style="--i:3;--bg:#f3f3f0"></i><i class="card" style="--i:4;--bg:#7aa0d4"></i><i class="card" style="--i:5;--bg:#ece6d6"></i><i class="card" style="--i:6;--bg:#c9d2dc"></i></div><div class="flat-body"><div class="face front" data-face="front"></div><div class="face back" data-face="back"></div><i class="side l"></i><i class="side r"></i><i class="side t"></i><i class="side b"></i></div></div><span class="hero-ring"></span></div>
       </div>
     </div>
     <div class="hero-buy">
