@@ -250,7 +250,7 @@
   .flat-cards { z-index: 0; }   /* cards stay behind the wallet */
   .flat-press { position: absolute; inset: 0; z-index: 1; perspective: 1600px; }
   .flat-body { transform-style: preserve-3d; }
-  .face { position: absolute; inset: 0; background: var(--img) center / contain no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face { position: absolute; inset: 0; background: var(--img) center / 100% 100% no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .face.back { transform: rotateY(180deg); }
   .card { position: absolute; left: 10.5%; top: 5%; width: 79%; height: 72%; border-radius: 7% / 4.6%; z-index: calc(10 - var(--i));
     background: linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%), var(--bg); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.08); }
@@ -283,12 +283,11 @@
   .side.t, .side.b { left: .4%; width: 99.2%; height: 17.8cqw; top: calc(50% - 8.9cqw); background: #2b2b2d; box-shadow: inset 0 0 0 3px var(--leather); }
   .side.t { transform: rotateX(90deg) translateZ(49.75cqh); }
   .side.b { transform: rotateX(-90deg) translateZ(49.75cqh); }
-  .side.l::after, .side.r::after { content: ""; position: absolute; inset: 2% 18%; border-left: 1px dashed rgba(255,255,255,.18); border-right: 1px dashed rgba(255,255,255,.18); }
   .hero .flat[data-c="black"] { --leather: #1e1e1e; --side: linear-gradient(90deg, #121212, #2a2a2a 50%, #121212); }
   .hero .flat[data-c="brown"] { --leather: #7d4120; --side: linear-gradient(90deg, #5e2f15, #8e4c27 50%, #5e2f15); }
   .hero .flat[data-c="navy"] { --leather: #1f2a3c; --side: linear-gradient(90deg, #141b27, #2a374d 50%, #141b27); }
   .hero .card { opacity: 0; animation: heroCard var(--loop) infinite calc(var(--i) * 55ms); }
-  .hero .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.36) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; animation: heroShine var(--loop) infinite; }
+  .hero .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.36) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; -webkit-mask: var(--img) center / 100% 100% no-repeat; mask: var(--img) center / 100% 100% no-repeat; animation: heroShine var(--loop) infinite; }
   .hero-ring { position: absolute; left: 19%; top: 91%; width: 22%; aspect-ratio: 1; margin: -11% 0 0 -11%; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; animation: heroRing var(--loop) infinite; }
   .hero-shadow { position: absolute; left: 50%; bottom: -8%; width: 92%; height: 7%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.2), transparent); animation: shadow 3.2s ease-in-out infinite alternate, heroEnterShadow var(--loop) infinite; }
   @keyframes float { from { transform: translateY(-1.6%); } to { transform: translateY(1.6%); } }
@@ -483,7 +482,7 @@
   <div class="open" id="buy">
     <div class="stage">
       <div class="shot">
-        <img id="stageImg" src="img/black-fan.jpg" alt="Black wallet with cards fanned out" width="1600" height="1600" fetchpriority="high">
+        <img id="stageImg" src="img/black-fan.jpg?v=2" alt="Black wallet with cards fanned out" width="1600" height="1600" fetchpriority="high">
         <div class="callouts" aria-hidden="true">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
             <line x1="40" y1="23.5" x2="35" y2="13"/>
@@ -578,9 +577,9 @@
           <div class="panel p-leather">
             <div class="leather-zoom" data-zoom role="img" aria-label="Close-up of the leather, stitching and diamond logo"></div>
             <div class="swatches" role="group" aria-label="Colour">
-              <button type="button" data-colour="black" aria-pressed="true"><i style="--img:url(img/hero/black-front.webp)"></i><span class="label">Black</span></button>
-              <button type="button" data-colour="brown" aria-pressed="false"><i style="--img:url(img/hero/brown-front.webp)"></i><span class="label">Brown</span></button>
-              <button type="button" data-colour="navy" aria-pressed="false"><i style="--img:url(img/hero/navy-front.webp)"></i><span class="label">Navy</span></button>
+              <button type="button" data-colour="black" aria-pressed="true"><i style="--img:url(img/hero/black-front.webp?v=2)"></i><span class="label">Black</span></button>
+              <button type="button" data-colour="brown" aria-pressed="false"><i style="--img:url(img/hero/brown-front.webp?v=2)"></i><span class="label">Brown</span></button>
+              <button type="button" data-colour="navy" aria-pressed="false"><i style="--img:url(img/hero/navy-front.webp?v=2)"></i><span class="label">Navy</span></button>
             </div>
           </div>
         </figure>
@@ -775,7 +774,7 @@ const SHOTS = [
   ["angle", "features", "info"],   // angled photo with feature callouts drawn over it
 ];
 const GALLERY = Object.fromEntries(["black", "brown", "navy"].map((c) => [c, SHOTS.map(([shot, what, kind]) =>
-  [`img/${c}-${shot}.jpg`, `${c[0].toUpperCase() + c.slice(1)} Vairum wallet${what ? ", " + what : ""}`, kind])]));
+  [`img/${c}-${shot}.jpg?v=2`, `${c[0].toUpperCase() + c.slice(1)} Vairum wallet${what ? ", " + what : ""}`, kind])]));
 
 // Fan animation layers, made by scripts/fan_cards.py (see img/fan/layers.json).
 // Boxes are left, top, right, bottom in % of the square; rest = slide-in offset.
@@ -855,12 +854,15 @@ function setColour(c) {
   $("barBtn").setAttribute("aria-label", `Buy in ${cap(c)}`);
   document.querySelectorAll(".fan-wallet").forEach((w) => { w.src = `img/fan/wallet-${c}.webp`; w.style.cssText = fanBox(FAN.wallets[c]); });
   document.querySelectorAll(".study [data-face]").forEach((f) => paintFace(f, c));
-  document.querySelector("[data-zoom]").style.setProperty("--img", `url(img/hero/${c}-front.webp)`);
+  document.querySelector("[data-zoom]").style.setProperty("--img", `url(${heroImg(c, "front")})`);
   renderThumbs();
   show(0);
 }
 
-function paintFace(el, c) { el.style.setProperty("--img", `url(img/hero/${c}-${el.dataset.face}.webp)`); }
+// Bump when the images in img/hero change, so browsers fetch the new files instead of cached ones.
+const HERO_V = "2";
+const heroImg = (c, side) => `img/hero/${c}-${side}.webp?v=${HERO_V}`;
+function paintFace(el, c) { el.style.setProperty("--img", `url(${heroImg(c, el.dataset.face)})`); }
 
 /* ---- Fan animation: press the trigger, cards slide out in a staggered fan ---- */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -977,7 +979,7 @@ function heroColour(c) {
   $("heroBtn").href = orderHref(c);
 }
 function lockHero(c) { heroLocked = true; heroColour(c); }
-HERO_COLOURS.forEach((c) => ["front", "back"].forEach((side) => { new Image().src = `img/hero/${c}-${side}.webp`; }));
+HERO_COLOURS.forEach((c) => ["front", "back"].forEach((side) => { new Image().src = heroImg(c, side); }));
 heroColour("black");
 heroFlat.addEventListener("animationiteration", (e) => {
   if (e.target !== heroFlat || heroLocked) return;
