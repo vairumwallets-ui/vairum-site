@@ -298,7 +298,14 @@
 const SHOP = {
   price: "CA$39",
   shipNote: "Free shipping in Canada",
-  stripeLinks: { black: "", brown: "" },
+  // LIVE Stripe Payment Links: paste these once the Stripe account is activated.
+  stripeLinks: { black: "", brown: "", navy: "" },
+  // Sandbox (test-mode) links: only used when the page is opened with ?stripe-test
+  stripeTestLinks: {
+    black: "https://buy.stripe.com/test_fZu7sN1N28xU8Wjf199EI00",
+    brown: "https://buy.stripe.com/test_9B6eVf63i4hE1tR8CL9EI01",
+    navy:  "https://buy.stripe.com/test_7sY00l9fug0ma0n9GP9EI02",
+  },
   email: "vairumwallets@gmail.com",
   facebook: "https://www.facebook.com/profile.php?id=61584223567489",
   messenger: "https://m.me/61584223567489",
@@ -330,7 +337,8 @@ const $ = (id) => document.getElementById(id);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 function orderHref(c) {
-  if (SHOP.stripeLinks[c]) return SHOP.stripeLinks[c];
+  const links = new URLSearchParams(location.search).has("stripe-test") ? SHOP.stripeTestLinks : SHOP.stripeLinks;
+  if (links[c]) return links[c];
   const subj = encodeURIComponent(`Order: Vairum wallet (${cap(c)})`);
   const body = encodeURIComponent(`Hi Vairum,\n\nI'd like to order one ${cap(c)} wallet.\n\nName:\nShipping address (or "local pickup"):\n`);
   return `mailto:${SHOP.email}?subject=${subj}&body=${body}`;
