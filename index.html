@@ -718,7 +718,7 @@ var FEEDBACK_ON=false;
         <li><a href="#buy" data-pick="navy">Navy, <span class="js-price">CA$39</span></a></li>
       </ul></div>
       <div><p class="label muted">Contact</p><ul>
-        <li><a id="mailLink" href="#">vairumwallets@gmail.com</a></li>
+        <li><a id="mailLink" href="mailto:vairumwallets@gmail.com">Email</a></li>
       </ul></div>
       <div><p class="label muted">Help</p><ul>
         <li><a href="#details">Details</a></li>
@@ -971,7 +971,6 @@ setFeature(0);
 document.querySelectorAll(".js-price").forEach((el) => (el.textContent = SHOP.price));
 document.querySelectorAll(".js-ship, #shipNote").forEach((el) => (el.textContent = SHOP.shipNote));
 $("mailLink").href = `mailto:${SHOP.email}`;
-$("mailLink").textContent = SHOP.email;
 $("yr").textContent = new Date().getFullYear();
 setColour("black");
 
