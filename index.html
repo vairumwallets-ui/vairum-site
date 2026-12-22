@@ -452,7 +452,7 @@
   </symbol>
 </svg>
 
-<div class="announce label"><span id="shipNote"></span><span class="dot">&middot;</span><span>Pickup in Newcastle, ON</span></div>
+<div class="announce label"><span id="shipNote"></span></div>
 
 <header>
   <div class="nav">
@@ -542,7 +542,7 @@
         <ul class="assure label">
           <li>Secure checkout with Stripe</li>
           <li>Up to 7 cards &middot; RFID blocking</li>
-          <li>Local pickup in Newcastle, Ontario</li>
+          <li>Free shipping, Canada only</li>
         </ul>
       </div>
     </div>
@@ -644,7 +644,6 @@
         <div class="spec"><dt class="label muted">Colours</dt><dd>Black, brown, navy</dd></div>
         <div class="spec"><dt class="label muted">For</dt><dd>Men and women</dd></div>
         <div class="spec"><dt class="label muted">Shipping</dt><dd class="js-ship"></dd></div>
-        <div class="spec"><dt class="label muted">Pickup</dt><dd>Newcastle, Ontario (Clarington)</dd></div>
       </dl>
       <div class="drawing" role="img" aria-label="Line drawing of the wallet, front and edge: 6.8 cm wide, 10.8 cm tall, 1.2 cm thick, with the trigger at the bottom left and the diamond logo at the bottom right">
         <svg viewBox="0 0 420 420" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25">
@@ -692,8 +691,7 @@
         <details><summary>Will my cards fit?</summary><p>Any standard bank, credit, debit, ID or loyalty card fits. The aluminum case takes 6 to 8, depending on how many have raised (embossed) numbers. The front and back pockets take more.</p></details>
         <details><summary>Does it hold cash?</summary><p>Yes. Fold a few bills and slide them into the back pocket.</p></details>
         <details><summary>What is RFID protection?</summary><p>Tap-to-pay cards can be read by a scanner held close to them. The aluminum case blocks that signal, so your cards can only be read when you take them out.</p></details>
-        <details><summary>How does shipping work?</summary><p id="shipFaq">We ship anywhere in Canada. You'll get an email when your order is on its way.</p></details>
-        <details><summary>Can I pick it up locally?</summary><p id="pickupFaq">Yes, in Newcastle, Ontario (Clarington). Message us and we'll arrange a time and place.</p></details>
+        <details><summary>How does shipping work?</summary><p id="shipFaq">Shipping is free, and we ship within Canada only. You'll get an email when your order is on its way.</p></details>
         <details><summary>What if I don't like it?</summary><p id="returnsFaq">Send it back unused within 30 days and we'll refund you.</p></details>
       </div>
     </div>
@@ -706,7 +704,7 @@
       <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg>
       <span>VAIRUM</span>
     </a>
-    <p class="body muted">Slim card wallets, sold from Newcastle, Ontario.</p>
+    <p class="body muted">Slim card wallets, shipped free across Canada.</p>
   </div>
   <div class="colophon-right">
     <p class="heading">Lighten your pocket.</p>
@@ -723,7 +721,7 @@
       </ul></div>
       <div><p class="label muted">Help</p><ul>
         <li><a href="#details">Details</a></li>
-        <li><a href="#faq">Shipping and pickup</a></li>
+        <li><a href="#faq">Shipping</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul></div>
     </div>
@@ -757,7 +755,7 @@
 ------------------------------------------------------------------- */
 const SHOP = {
   price: "CA$39",
-  shipNote: "Free shipping in Canada",
+  shipNote: "Free shipping · Canada only",
   // LIVE Stripe Payment Links (Vairum live account).
   stripeLinks: {
     black: "https://buy.stripe.com/7sY3cx79l76D2VH0vX0sU01",
@@ -817,7 +815,7 @@ function orderHref(c) {
   const links = new URLSearchParams(location.search).has("stripe-test") ? SHOP.stripeTestLinks : SHOP.stripeLinks;
   if (links[c]) return links[c];
   const subj = encodeURIComponent(`Order: Vairum wallet (${cap(c)})`);
-  const body = encodeURIComponent(`Hi Vairum,\n\nI'd like to order one ${cap(c)} wallet.\n\nName:\nShipping address (or "local pickup"):\n`);
+  const body = encodeURIComponent(`Hi Vairum,\n\nI'd like to order one ${cap(c)} wallet.\n\nName:\nShipping address (Canada):\n`);
   return `mailto:${SHOP.email}?subject=${subj}&body=${body}`;
 }
 
