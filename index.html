@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vairum: Slim Pop-Up Card Wallet</title>
+<meta name="description" content="Vairum makes a slim aluminum card wallet in a genuine leather sleeve. Holds up to 7 cards, RFID-protected, one click to fan your cards out. Black, brown or navy.">
+<meta property="og:title" content="Vairum: Slim Pop-Up Card Wallet">
+<meta property="og:description" content="Seven cards, one click. A slim, RFID-protected wallet in black, brown or navy.">
+<meta property="og:image" content="https://vairum.ca/img/colours.jpg">
+<meta property="og:url" content="https://vairum.ca/">
+<link rel="canonical" href="https://vairum.ca/">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --paper: #ffffff;
+    --ink: #161513;
+    --muted: #6b6660;
+    --line: #dcd6cd;
+    --cognac: #b4561f;
+    --radius: 14px;
+    --max: 1160px;
+    --serif: "Bodoni Moda", Georgia, serif;
+    --sans: "Instrument Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(244,241,236,.88); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  header.scrolled { border-color: var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; }
+  .brand span { font: 500 20px/1 var(--serif); letter-spacing: .18em; }
+  .nav ul { display: flex; gap: 32px; list-style: none; font-size: 15px; }
+  .nav ul a { text-decoration: none; color: var(--muted); transition: color .15s; }
+  .nav ul a:hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 26px; border-radius: 999px; background: var(--ink); color: #fff; font: 500 15px/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; transition: transform .15s ease, background .15s; }
+  .btn:hover { background: #2c2a27; }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .btn.ghost:hover { background: var(--ink); color: #fff; }
+  .nav .btn { height: 40px; padding: 0 20px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding-top: 56px; padding-bottom: 88px; }
+  .stage { background: var(--paper); border-radius: var(--radius); aspect-ratio: 1; overflow: hidden; position: relative; }
+  .stage img { width: 100%; height: 100%; object-fit: cover; transition: opacity .35s ease; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+  .thumbs button { background: var(--paper); border: 1px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 1; padding: 0; transition: border-color .15s; }
+  .thumbs button[aria-pressed="true"] { border-color: var(--ink); }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font: 400 clamp(44px, 6vw, 76px)/1.02 var(--serif); letter-spacing: -.01em; margin: 14px 0 20px; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 30em; }
+  .price { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 22px; }
+  .price strong { font: 500 34px/1 var(--sans); }
+  .price span { color: var(--muted); font-size: 15px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .swatch { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; font: 500 15px var(--sans); color: var(--ink); transition: border-color .15s; }
+  .swatch i { width: 30px; height: 30px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta .btn { height: 54px; padding: 0 32px; font-size: 16px; }
+  .assure { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; font-size: 14px; color: var(--muted); }
+  .assure b { color: var(--ink); font-weight: 500; }
+
+  /* Features */
+  section { padding: 96px 0; }
+  .section-head { max-width: 640px; margin-bottom: 48px; }
+  h2 { font: 400 clamp(34px, 4.4vw, 52px)/1.08 var(--serif); margin: 12px 0 14px; }
+  .section-head p { color: var(--muted); font-size: 18px; }
+  .features { background: var(--paper); }
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .feat-list { display: grid; gap: 0; }
+  .feat { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .feat:last-child { border-bottom: 1px solid var(--line); }
+  .feat .num { font: 400 30px/1 var(--serif); color: var(--cognac); }
+  .feat h3 { font: 600 17px/1.3 var(--sans); margin-bottom: 4px; }
+  .feat p { color: var(--muted); font-size: 16px; }
+  .feat-img { border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto; gap: 16px; }
+  .gallery figure { border-radius: var(--radius); overflow: hidden; background: var(--paper); }
+  .gallery figure:first-child { grid-row: span 2; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Story */
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .story-mark { background: var(--ink); color: #f4f1ec; border-radius: var(--radius); aspect-ratio: 4/3; display: grid; place-items: center; }
+  .story-mark svg { width: 34%; height: auto; }
+  .story p { color: var(--muted); font-size: 18px; margin-bottom: 16px; max-width: 30em; }
+  .tamil { font-family: var(--serif); color: var(--ink); }
+
+  /* Specs + FAQ */
+  .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 72px; }
+  .spec { background: var(--bg); padding: 26px 22px; }
+  .spec dt { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .spec dd { font: 500 18px/1.35 var(--sans); }
+  details { border-top: 1px solid var(--line); padding: 22px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; font: 500 18px/1.4 var(--sans); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-weight: 400; font-size: 24px; line-height: 1; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin-top: 10px; max-width: 46em; }
+  .faq-wrap { display: grid; grid-template-columns: 1fr 2fr; gap: 64px; }
+
+  /* Closing CTA */
+  .closer { background: var(--ink); color: #f4f1ec; text-align: center; }
+  .closer h2 { color: #fff; }
+  .closer p { color: #b9b2a8; margin-bottom: 30px; }
+  .closer .btn { background: #f4f1ec; color: var(--ink); }
+  .closer .btn:hover { background: #fff; }
+
+  footer { padding: 40px 0; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  /* Mobile order bar */
+  .buybar { display: none; }
+
+  @media (max-width: 900px) {
+    .nav ul { display: none; }
+    .hero, .feat-grid, .story, .faq-wrap { grid-template-columns: 1fr; gap: 36px; }
+    .hero { padding-top: 24px; }
+    .specs { grid-template-columns: 1fr 1fr; }
+    .swatches { gap: 8px; }
+    .swatch { gap: 8px; padding: 0 14px 0 6px; font-size: 14px; }
+    .swatch i { width: 24px; height: 24px; }
+    .gallery { grid-template-columns: 1fr; }
+    .gallery figure:first-child { grid-row: auto; }
+    section { padding: 72px 0; }
+    .buybar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(244,241,236,.95); backdrop-filter: blur(10px); border-top: 1px solid var(--line); align-items: center; justify-content: space-between; gap: 12px; transform: translateY(110%); transition: transform .25s ease; }
+    .buybar.show { transform: none; }
+    .buybar .btn { height: 46px; }
+    body { padding-bottom: 76px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Vairum home">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg>
+      <span>VAIRUM</span>
+    </a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn" href="#buy">Order</a>
+  </div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 120 120">
+    <path d="M30 14 H90 L112 42 L60 110 L8 42 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter"/>
+    <text x="60" y="72" text-anchor="middle" font-family="Bodoni Moda, Georgia, serif" font-size="46" fill="currentColor">V</text>
+  </symbol>
+</svg>
+
+<main>
+  <div class="wrap hero" id="buy">
+    <div>
+      <div class="stage"><img id="stageImg" src="img/black-angle.jpg" alt="Vairum wallet in black" width="1600" height="1600"></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div>
+      <p class="eyebrow">The Vairum Card Wallet</p>
+      <h1>Seven cards.<br>One click.</h1>
+      <p class="lede">A slim aluminum card case in a hand-stitched genuine leather sleeve, 1.2&nbsp;cm thin. Press the trigger and your cards fan out, ready to pick. It blocks RFID skimming and fits a front pocket. Made for men and women.</p>
+      <div class="price"><strong id="priceTag">CA$39</strong><span id="shipNote"></span></div>
+      <div class="swatches" role="group" aria-label="Colour">
+        <button class="swatch" data-colour="black" aria-pressed="true"><i style="background:#1b1a19"></i>Black</button>
+        <button class="swatch" data-colour="brown" aria-pressed="false"><i style="background:#a5552a"></i>Brown</button>
+        <button class="swatch" data-colour="navy" aria-pressed="false"><i style="background:#24304a"></i>Navy</button>
+      </div>
+      <div class="cta">
+        <a class="btn" id="orderBtn" href="#"><span>Order in <span id="ctaColour">Black</span></span></a>
+        <a class="btn ghost" id="msgBtn" href="#" target="_blank" rel="noopener">Message us</a>
+      </div>
+      <div class="assure">
+        <span><b>Up to 7</b> cards</span>
+        <span><b>RFID</b> protected</span>
+        <span><b>Aluminum</b> core</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What it does</p>
+        <h2>Everything you carry, nothing you don't.</h2>
+        <p>Most wallets get thick because they hold things you never use. Vairum holds your cards and some cash, and stays thin.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-list">
+          <div class="feat"><span class="num">01</span><div><h3>Quick-access trigger</h3><p>Push the trigger at the base and your cards slide up in a staggered fan, so you can see each one and pull the one you need.</p></div></div>
+          <div class="feat"><span class="num">02</span><div><h3>Holds up to 7 cards</h3><p>The aluminum case keeps your everyday cards protected and in order without bending them.</p></div></div>
+          <div class="feat"><span class="num">03</span><div><h3>RFID protected</h3><p>The metal case blocks contactless skimmers, so nobody can read your tap cards through your pocket.</p></div></div>
+          <div class="feat"><span class="num">04</span><div><h3>Front and back slots</h3><p>Two extra leather pockets for folded bills, a transit pass, or the card you use most.</p></div></div>
+        </div>
+        <div class="feat-img"><img src="img/features.jpg" alt="Diagram of the Vairum wallet showing the front card slot, back card slot, aluminum case, RFID protection and quick-access trigger" loading="lazy" width="1600" height="1600"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="gallery">
+        <figure><img src="img/desk-black.jpg" alt="Black Vairum wallet on a wooden desk in front of a laptop" loading="lazy" width="1800" height="1350"></figure>
+        <figure><img src="img/brown-front.jpg" alt="Brown Vairum wallet, front" loading="lazy" width="1600" height="1600"></figure>
+        <figure><img src="img/navy-cards.jpg" alt="Navy Vairum wallet with cards fanned out" loading="lazy" width="1600" height="1600"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="wrap story">
+      <div class="story-mark"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg></div>
+      <div>
+        <p class="eyebrow">Our story</p>
+        <h2>Named for the diamond.</h2>
+        <p><span class="tamil">Vairam</span> is the Tamil word for diamond. We took the name, and the shape on every wallet, from our Tamil roots.</p>
+        <p>A diamond is small, hard to break, and worth keeping close. We wanted a wallet like that: slim, built to last, and something you'd carry every day.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <dl class="specs">
+        <div class="spec"><dt>Capacity</dt><dd>Up to 7 cards + cash</dd></div>
+        <div class="spec"><dt>Size</dt><dd>10.8 &times; 6.8 &times; 1.2 cm</dd></div>
+        <div class="spec"><dt>Weight</dt><dd>64 g</dd></div>
+        <div class="spec"><dt>Case</dt><dd>Aluminum, RFID blocking</dd></div>
+      </dl>
+      <div class="faq-wrap">
+        <div class="section-head" style="margin:0">
+          <p class="eyebrow">Questions</p>
+          <h2>Good to know.</h2>
+        </div>
+        <div>
+          <details><summary>Will my cards fit?</summary><p>Any standard bank, credit, debit, ID or loyalty card fits. The aluminum case takes 6 to 8, depending on how many have raised (embossed) numbers. The front and back pockets take more.</p></details>
+          <details><summary>Does it hold cash?</summary><p>Yes. Fold a few bills and slide them into the back pocket.</p></details>
+          <details><summary>What is RFID protection?</summary><p>Tap-to-pay cards can be read by a scanner held close to them. The aluminum case blocks that signal, so your cards can only be read when you take them out.</p></details>
+          <details><summary>How does shipping work?</summary><p id="shipFaq">We ship anywhere in Canada. You'll get an email when your order is on its way.</p></details>
+          <details><summary>Can I pick it up locally?</summary><p id="pickupFaq">Yes. Message us and we'll arrange a time and place.</p></details>
+          <details><summary>What if I don't like it?</summary><p id="returnsFaq">Send it back unused within 30 days and we'll refund you.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer">
+    <div class="wrap">
+      <h2>Lighten your pocket.</h2>
+      <p>Black, brown or navy. <span id="closerPrice">CA$39</span>.</p>
+      <a class="btn" href="#buy">Choose your colour</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; <span id="yr"></span> Vairum</span>
+    <span><a id="mailLink" href="#">Email</a> &nbsp;&middot;&nbsp; <a id="fbLink" href="#" target="_blank" rel="noopener">Facebook</a></span>
+  </div>
+</footer>
+
+<div class="buybar" id="buybar">
+  <div><strong id="barPrice">CA$39</strong> <span style="color:var(--muted);font-size:14px">&middot; <span id="barColour">Black</span></span></div>
+  <a class="btn" href="#" id="barBtn">Order</a>
+</div>
+
+<script>
+/* ----------------------------------------------------------------
+   SHOP SETTINGS: edit these, nothing else needs to change.
+   stripeLinks: paste a Stripe Payment Link for each colour. While a
+   link is empty, the Order button opens an email to you instead.
+------------------------------------------------------------------- */
+const SHOP = {
+  price: "CA$39",
+  shipNote: "Free shipping in Canada",
+  stripeLinks: { black: "", brown: "" },
+  email: "vairumwallets@gmail.com",
+  facebook: "https://www.facebook.com/profile.php?id=61584223567489",
+  messenger: "https://m.me/61584223567489",
+};
+
+const GALLERY = {
+  black: [
+    ["img/black-angle.jpg", "Vairum wallet in black"],
+    ["img/black-front.jpg", "Black wallet, front"],
+    ["img/desk-black.jpg", "Black wallet on a desk"],
+    ["img/features.jpg", "Feature diagram"],
+  ],
+  brown: [
+    ["img/brown-angle.jpg", "Vairum wallet in brown"],
+    ["img/brown-front.jpg", "Brown wallet, front"],
+    ["img/brown-back.jpg", "Brown wallet, back"],
+    ["img/desk-brown.jpg", "Brown wallet on a desk"],
+  ],
+  navy: [
+    ["img/navy-angle.jpg", "Vairum wallet in navy"],
+    ["img/navy-cards.jpg", "Navy wallet with cards fanned out"],
+    ["img/features.jpg", "Feature diagram"],
+    ["img/colours.jpg", "All three colours"],
+  ],
+};
+
+let colour = "black";
+const $ = (id) => document.getElementById(id);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+function orderHref(c) {
+  if (SHOP.stripeLinks[c]) return SHOP.stripeLinks[c];
+  const subj = encodeURIComponent(`Order: Vairum wallet (${cap(c)})`);
+  const body = encodeURIComponent(`Hi Vairum,\n\nI'd like to order one ${cap(c)} wallet.\n\nName:\nShipping address (or "local pickup"):\n`);
+  return `mailto:${SHOP.email}?subject=${subj}&body=${body}`;
+}
+
+function show(src, alt) {
+  const img = $("stageImg");
+  img.style.opacity = 0;
+  const pre = new Image();
+  pre.onload = () => { img.src = src; img.alt = alt; img.style.opacity = 1; };
+  pre.src = src;
+}
+
+function renderThumbs() {
+  const t = $("thumbs");
+  t.innerHTML = "";
+  GALLERY[colour].forEach(([src, alt], i) => {
+    const b = document.createElement("button");
+    b.setAttribute("aria-pressed", i === 0);
+    b.setAttribute("aria-label", alt);
+    b.innerHTML = `<img src="${src}" alt="" loading="lazy">`;
+    b.onclick = () => {
+      t.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      show(src, alt);
+    };
+    t.appendChild(b);
+  });
+}
+
+function setColour(c) {
+  colour = c;
+  document.querySelectorAll(".swatch").forEach((s) => s.setAttribute("aria-pressed", s.dataset.colour === c));
+  $("ctaColour").textContent = $("barColour").textContent = cap(c);
+  $("orderBtn").href = $("barBtn").href = orderHref(c);
+  const [src, alt] = GALLERY[c][0];
+  show(src, alt);
+  renderThumbs();
+}
+
+document.querySelectorAll(".swatch").forEach((s) => (s.onclick = () => setColour(s.dataset.colour)));
+["priceTag", "closerPrice", "barPrice"].forEach((id) => ($(id).textContent = SHOP.price));
+$("shipNote").textContent = SHOP.shipNote;
+$("msgBtn").href = SHOP.messenger;
+$("mailLink").href = `mailto:${SHOP.email}`;
+$("fbLink").href = SHOP.facebook;
+$("yr").textContent = new Date().getFullYear();
+setColour("black");
+
+const header = document.querySelector("header");
+const bar = $("buybar");
+const hero = $("buy");
+addEventListener("scroll", () => {
+  header.classList.toggle("scrolled", scrollY > 8);
+  bar.classList.toggle("show", hero.getBoundingClientRect().bottom < 0);
+}, { passive: true });
+</script>
+</body>
+</html>
