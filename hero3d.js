@@ -72,6 +72,9 @@ function loadFace(c, side) {
   return new Promise((res, rej) => loader.load(`img/hero/${c}-${side}.webp?v=${V}`, (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = maxAniso;
+    // the caps' UVs are millimetres from the wallet's centre; the back is seen from behind, so mirror it
+    t.repeat.set((side === "back" ? -1 : 1) / W, 1 / H);
+    t.offset.set(0.5, 0.5);
     res(t);
   }, undefined, rej));
 }
@@ -80,9 +83,90 @@ const edgeMat = new THREE.MeshStandardMaterial({ color: LEATHER.black, roughness
 const metalMat = new THREE.MeshStandardMaterial({ color: "#2b2b2e", roughness: 0.38, metalness: 0.75 });
 const frontMat = new THREE.MeshStandardMaterial({ roughness: 0.68 });
 const backMat = new THREE.MeshStandardMaterial({ roughness: 0.68 });
-// RoundedBoxGeometry keeps BoxGeometry's face groups: +x, -x, +y, -y, +z, -z
-const sleeve = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 4, 1.8), [edgeMat, edgeMat, metalMat, metalMat, frontMat, backMat]);
+
+/* Leather sleeve: the wallet's real outline, with the corner notch cut out where the trigger shows.
+   Measured from the front photo (68 x 108 mm face, origin at the centre, y up):
+   the leather comes down the left side to y = -39.4, cuts across to x = -19.4, then runs diagonally
+   to x = -10.9 at the bottom edge. The back is the same cut, seen mirrored. */
+const NOTCH = { top: -39.4, inner: -19.4, foot: -10.9 };
+function walletOutline() {
+  const s = new THREE.Shape(), r = 3, n = 1.4;
+  const L = -W / 2, R = W / 2, T = H / 2, B = -H / 2;
+  s.moveTo(NOTCH.foot, B);
+  s.lineTo(R - r, B); s.quadraticCurveTo(R, B, R, B + r);
+  s.lineTo(R, T - r); s.quadraticCurveTo(R, T, R - r, T);
+  s.lineTo(L + r, T); s.quadraticCurveTo(L, T, L, T - r);
+  s.lineTo(L, NOTCH.top + n); s.quadraticCurveTo(L, NOTCH.top, L + n, NOTCH.top);
+  s.lineTo(NOTCH.inner - n, NOTCH.top); s.quadraticCurveTo(NOTCH.inner, NOTCH.top, NOTCH.inner + n * 0.5, NOTCH.top - n);
+  s.lineTo(NOTCH.foot, B);
+  return s;
+}
+const BEVEL = 1.5;
+const sleeveGeo = new THREE.ExtrudeGeometry(walletOutline(), {
+  depth: D - 2 * BEVEL, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelOffset: -BEVEL,
+  bevelSegments: 4, curveSegments: 10,
+});
+sleeveGeo.translate(0, 0, -(D - 2 * BEVEL) / 2);
+// Sort the triangles into materials: 0 front photo, 1 back photo, 2 leather edges, 3 metal top (the case shows there)
+function regroup(geo) {
+  const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, uv = geo.attributes.uv.array;
+  const lidEnd = geo.groups[0].count;
+  const buckets = [[], [], [], []];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), fn = new THREE.Vector3();
+  for (let t = 0; t < pos.length / 9; t++) {
+    a.fromArray(pos, t * 9); b.fromArray(pos, t * 9 + 3); c.fromArray(pos, t * 9 + 6);
+    fn.subVectors(c, b).cross(b.clone().sub(a)).normalize().negate();
+    const cy = (a.y + b.y + c.y) / 3;
+    let m;
+    if (t * 3 < lidEnd) m = fn.z > 0 ? 0 : 1;
+    else m = fn.y > 0.5 && cy > H / 2 - BEVEL - 0.01 ? 3 : 2;
+    buckets[m].push(t);
+  }
+  const P = [], N = [], U = [];
+  geo.clearGroups();
+  let start = 0;
+  buckets.forEach((list, m) => {
+    for (const t of list) { for (let k = 0; k < 9; k++) { P.push(pos[t * 9 + k]); N.push(nor[t * 9 + k]); } for (let k = 0; k < 6; k++) U.push(uv[t * 6 + k]); }
+    geo.addGroup(start, list.length * 3, m);
+    start += list.length * 3;
+  });
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+  return geo;
+}
+const sleeve = new THREE.Mesh(regroup(sleeveGeo), [frontMat, backMat, edgeMat, metalMat]);
 spin.add(sleeve);
+
+/* Trigger: the metal end of the case, showing through the notch. It is its own part so it can slide
+   up when pressed. Its right end runs on under the leather. */
+const CASE_COLOUR = { black: "#1f1f22", brown: "#2a2930", navy: "#272833" };
+const triggerMat = new THREE.MeshStandardMaterial({ color: CASE_COLOUR.black, roughness: 0.4, metalness: 0.6 });
+const TRIG = { left: -32, right: -9, bottom: -51.3, top: -39.7, depth: 9.2 };
+const trigger = new THREE.Group();
+const trigBody = new THREE.Mesh(
+  new RoundedBoxGeometry(TRIG.right - TRIG.left, TRIG.top - TRIG.bottom, TRIG.depth, 3, 1.1), triggerMat);
+trigBody.position.set((TRIG.left + TRIG.right) / 2, (TRIG.top + TRIG.bottom) / 2, 0);
+trigger.add(trigBody);
+// grip ridges on both faces
+const ridgeGeo = new THREE.BoxGeometry(0.7, 6.5, 0.5);
+const ridgeMat = new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.5, metalness: 0.4 });
+for (const z of [TRIG.depth / 2, -TRIG.depth / 2]) for (let k = 0; k < 4; k++) {
+  const r = new THREE.Mesh(ridgeGeo, ridgeMat);
+  r.position.set(TRIG.left + 4 + k * 2.4, (TRIG.top + TRIG.bottom) / 2, z);
+  trigger.add(r);
+}
+spin.add(trigger);
+
+// Tap ripple on the trigger, so the click is easy to see
+const ripple = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.3, 48),
+  new THREE.MeshBasicMaterial({ color: "#111111", transparent: true, opacity: 0, depthTest: false, toneMapped: false }));
+const dot = new THREE.Mesh(new THREE.CircleGeometry(3, 40),
+  new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthTest: false, toneMapped: false }));
+const TAP = new THREE.Vector3(TRIG.left + 7.5, (TRIG.top + TRIG.bottom) / 2, D / 2 + 0.6);
+ripple.position.copy(TAP); dot.position.copy(TAP);
+ripple.renderOrder = dot.renderOrder = 10;
+spin.add(ripple, dot);
 
 // slot in the top of the case, where the cards come out
 const slot = new THREE.Mesh(new THREE.BoxGeometry(W - 9, 0.4, D - 4.4), new THREE.MeshStandardMaterial({ color: "#0d0d0f", roughness: 0.9 }));
@@ -117,6 +201,7 @@ function showColour(c) {
   frontMat.map = textures[c].front; backMat.map = textures[c].back;
   frontMat.needsUpdate = backMat.needsUpdate = true;
   edgeMat.color.set(LEATHER[c]);
+  triggerMat.color.set(CASE_COLOUR[c]);
 }
 
 // ---------- layout ----------
@@ -156,8 +241,16 @@ function render(t, clock = t) {
   let y = 1.6 * Math.sin(clock * Math.PI * 2 / 6.4);
   y -= 12 * (1 - easeOut(span(t, 0, 0.9)));
   y += 8 * easeInOut(span(t, 7.0, 7.7));
-  const press = t > 3.55 && t < 3.9 ? Math.sin(Math.PI * span(t, 3.55, 3.9)) : 0;
-  y -= 1.6 * press;
+  // the click: a tap lands on the trigger, the trigger slides up, the wallet gives a small kick
+  const tap = span(t, 3.35, 3.95);
+  ripple.material.opacity = tap > 0 && tap < 1 ? 0.85 * (1 - tap) : 0;
+  ripple.scale.setScalar(0.6 + 1.6 * easeOut(tap));
+  const touch = span(t, 3.3, 3.7);
+  dot.material.opacity = touch > 0 && touch < 1 ? 0.75 * Math.sin(Math.PI * touch) : 0;
+  dot.scale.setScalar(1 - 0.25 * Math.sin(Math.PI * touch));
+  const slide = easeOut(span(t, 3.5, 3.66)) * (1 - easeInOut(span(t, 6.35, 6.7)));
+  trigger.position.y = 3.2 * slide;
+  y -= 1.2 * Math.sin(Math.PI * span(t, 3.5, 3.85));
   rig.position.y = y;
   const lift = clamp01((y + 14) / 24);                       // higher = softer, wider, lighter shadow
   ground.scale.set(82 + 22 * lift, 26 + 6 * lift, 1);
