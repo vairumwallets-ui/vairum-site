@@ -329,6 +329,8 @@
   .hero.gl .hero-float { display: none; }
 
   /* "How it works" panels: one per feature, all in the selected colour */
+  .study .flat { aspect-ratio: 499 / 760; }
+  .study .face { background-size: contain; }
   .panel { position: absolute; inset: 0; display: none; }
   .study figure[data-mode="cards"] .p-cards, .study figure[data-mode="rfid"] .p-rfid,
   .study figure[data-mode="pockets"] .p-pockets, .study figure[data-mode="leather"] .p-leather { display: grid; }
@@ -581,7 +583,7 @@
           </div>
           <div class="panel p-pockets" role="img" aria-label="Front and back of the wallet, with the front pocket and back pocket marked">
             <div class="side"><div class="flat " data-flat><div class="flat-press"><div class="flat-body"><div class="face front" data-face="front"></div></div><span class="pin" style="left:52%;top:24%"></span></div></div><p class="label">Front pocket</p></div>
-            <div class="side"><div class="flat " data-flat><div class="flat-press"><div class="flat-body"><div class="face front" data-face="back"></div></div><span class="pin" style="left:50%;top:7%"></span></div></div><p class="label">Back pocket</p></div>
+            <div class="side"><div class="flat " data-flat><div class="flat-press"><div class="flat-body"><div class="face front" data-face="back"></div></div><span class="pin" style="left:50%;top:11.5%"></span></div></div><p class="label">Back pocket</p></div>
           </div>
           <div class="panel p-leather">
             <div class="leather-zoom" data-zoom role="img" aria-label="Close-up of the leather, stitching and diamond logo"></div>
@@ -860,7 +862,7 @@ function setColour(c) {
   $("orderBtn").href = $("barBtn").href = orderHref(c);
   $("barBtn").setAttribute("aria-label", `Buy in ${cap(c)}`);
   document.querySelectorAll(".fan-wallet").forEach((w) => { w.src = `img/fan/wallet-${c}.webp`; w.style.cssText = fanBox(FAN.wallets[c]); });
-  document.querySelectorAll(".study [data-face]").forEach((f) => paintFace(f, c));
+  document.querySelectorAll(".study [data-face]").forEach((f) => f.style.setProperty("--img", `url(${studyImg(c, f.dataset.face)})`));
   document.querySelector("[data-zoom]").style.setProperty("--img", `url(${heroImg(c, "front")})`);
   renderThumbs();
   show(0);
@@ -869,6 +871,9 @@ function setColour(c) {
 // Bump when the images in img/hero change, so browsers fetch the new files instead of cached ones.
 const HERO_V = "3";
 const heroImg = (c, side) => `img/hero/${c}-${side}.webp?v=${HERO_V}`;
+// "How it works" panels use real-photo cut-outs (img/study), not the 3D model's flat textures.
+const STUDY_V = "1";
+const studyImg = (c, side) => `img/study/${c}-${side}.webp?v=${STUDY_V}`;
 function paintFace(el, c) { el.style.setProperty("--img", `url(${heroImg(c, el.dataset.face)})`); }
 
 /* ---- Fan animation: press the trigger, cards slide out in a staggered fan ---- */
