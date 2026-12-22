@@ -139,7 +139,7 @@ const sleeve = new THREE.Mesh(regroup(sleeveGeo), [frontMat, backMat, edgeMat, m
 spin.add(sleeve);
 
 /* Trigger: the metal end of the case, showing through the notch. It is its own part so it can slide
-   up when pressed. Its right end runs on under the leather. */
+   in (towards the logo) when pressed. Its right end runs on under the leather. */
 const CASE_COLOUR = { black: "#1f1f22", brown: "#2a2930", navy: "#272833" };
 const triggerMat = new THREE.MeshStandardMaterial({ color: CASE_COLOUR.black, roughness: 0.4, metalness: 0.6 });
 const TRIG = { left: -32, right: -9, bottom: -51.3, top: -39.7, depth: 9.2 };
@@ -241,16 +241,18 @@ function render(t, clock = t) {
   let y = 1.6 * Math.sin(clock * Math.PI * 2 / 6.4);
   y -= 12 * (1 - easeOut(span(t, 0, 0.9)));
   y += 8 * easeInOut(span(t, 7.0, 7.7));
-  // the click: a tap lands on the trigger, the trigger slides up, the wallet gives a small kick
+  // the click: a fingertip lands on the trigger and pushes it in; the wallet gives a small kick
   const tap = span(t, 3.35, 3.95);
   ripple.material.opacity = tap > 0 && tap < 1 ? 0.85 * (1 - tap) : 0;
   ripple.scale.setScalar(0.6 + 1.6 * easeOut(tap));
   const touch = span(t, 3.3, 3.7);
   dot.material.opacity = touch > 0 && touch < 1 ? 0.75 * Math.sin(Math.PI * touch) : 0;
   dot.scale.setScalar(1 - 0.25 * Math.sin(Math.PI * touch));
+  // the trigger is pushed in sideways, towards the logo (into the case), like the real wallet
   const slide = easeOut(span(t, 3.5, 3.66)) * (1 - easeInOut(span(t, 6.35, 6.7)));
-  trigger.position.y = 3.2 * slide;
-  y -= 1.2 * Math.sin(Math.PI * span(t, 3.5, 3.85));
+  trigger.position.x = 3.6 * slide;
+  dot.position.x = TAP.x + 3.6 * slide;                    // the fingertip travels with it
+  rig.position.x = 0.9 * Math.sin(Math.PI * span(t, 3.5, 3.85));
   rig.position.y = y;
   const lift = clamp01((y + 14) / 24);                       // higher = softer, wider, lighter shadow
   ground.scale.set(82 + 22 * lift, 26 + 6 * lift, 1);
