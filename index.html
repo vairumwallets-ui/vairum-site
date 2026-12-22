@@ -70,8 +70,8 @@
   .wordmark { display: inline-grid; }
   .wordmark > * { grid-area: 1 / 1; transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
   .wordmark .ta { font: 400 17px/1 "Noto Serif Tamil", serif; letter-spacing: .04em; opacity: 0; transform: translateY(40%); }
-  .brand:hover .wordmark .en, .brand:focus-visible .wordmark .en { opacity: 0; transform: translateY(-40%); }
-  .brand:hover .wordmark .ta, .brand:focus-visible .wordmark .ta { opacity: 1; transform: none; }
+  .brand:hover .wordmark .en, .brand:focus-visible .wordmark .en, .brand.swap .wordmark .en { opacity: 0; transform: translateY(-40%); }
+  .brand:hover .wordmark .ta, .brand:focus-visible .wordmark .ta, .brand.swap .wordmark .ta { opacity: 1; transform: none; }
 
   /* Fan: the real wallet photo with cards that slide out when the trigger is pressed */
   .fan { position: relative; aspect-ratio: 1; width: 100%; overflow: hidden; background: var(--stage); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -622,7 +622,7 @@
           <svg class="lk-ta" viewBox="0 0 170 52" aria-hidden="true"><text x="0" y="40" lang="ta">வைரம்</text></svg>
         </div>
         <p class="label muted">The name</p>
-        <p class="statement"><span class="tamil" lang="ta">வைரம்</span> (vairam) is the Tamil word for diamond.</p>
+        <p class="statement"><span class="tamil" lang="ta">வைரம்</span> (vairum) is the Tamil word for diamond.</p>
         <p class="body muted">We took the name, and the shape on every wallet, from our Tamil roots.</p>
         <p class="body muted">A diamond is small, hard to break, and worth keeping close. We wanted a wallet like that: slim, built to last, and something you'd carry every day.</p>
       </div>
@@ -1001,15 +1001,21 @@ if (calm) heroFlat.classList.add("is-open");
 new IntersectionObserver(([e]) => hero.classList.toggle("paused", !e.isIntersecting)).observe(hero);
 document.addEventListener("visibilitychange", () => hero.classList.toggle("paused", document.hidden));
 
-/* ---- Header wordmark on touch screens: write வைரம் beside VAIRUM, every 30 s ---- */
+/* ---- Header wordmark: show வைரம் on a schedule: at 3 s, then after 5, 10 and 30 s, then every 30 s.
+   Phones: it writes itself in beside VAIRUM, then fades. Desktop: VAIRUM swaps to வைரம் and back
+   (the same effect as hovering). ---- */
 const brand = document.querySelector("header .brand");
 const touchHeader = matchMedia("(hover: none), (max-width: 900px)");
-function writeTamil() {
-  if (calm || !touchHeader.matches || document.hidden) return;
-  brand.classList.remove("write"); void brand.offsetWidth; brand.classList.add("write");
+function showTamil() {
+  if (calm || document.hidden) return;
+  const cls = touchHeader.matches ? "write" : "swap";
+  brand.classList.remove("write", "swap"); void brand.offsetWidth; brand.classList.add(cls);
+  if (cls === "swap") setTimeout(() => brand.classList.remove("swap"), 2600);
 }
-setTimeout(writeTamil, 1500);
-setInterval(writeTamil, 30000);
+const TAMIL_GAPS = [3000, 5000, 10000, 30000];   // after the last one, keep repeating every 30 s
+(function schedule(i) {
+  setTimeout(() => { showTamil(); schedule(i + 1); }, TAMIL_GAPS[Math.min(i, TAMIL_GAPS.length - 1)]);
+})(0);
 
 // Show the floating dock once the main Buy button has scrolled out of view.
 const dock = $("dock");
