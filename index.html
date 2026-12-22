@@ -441,8 +441,10 @@
     .hero-ring { display: none; }
   }
 </style>
-<script>/* Dev feedback tool: on with ?feedback, off with ?nofeedback. Customers never load it. */
-(function(){try{var q=location.search,k="vairum-fb-on";if(/[?&]feedback/.test(q))localStorage.setItem(k,"1");if(/[?&]nofeedback/.test(q))localStorage.removeItem(k);if(localStorage.getItem(k)){var s=document.createElement("script");s.src="feedback.js?v=1";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(s);});}}catch(e){}})();</script>
+<script>/* Dev feedback tool (feedback.js): click an element, leave a note, "Copy all" exports JSON.
+   Switched off. To use it again, set FEEDBACK_ON to true, then open the site with ?feedback (?nofeedback turns it off). */
+var FEEDBACK_ON=false;
+(function(){if(!FEEDBACK_ON)return;try{var q=location.search,k="vairum-fb-on";if(/[?&]feedback/.test(q))localStorage.setItem(k,"1");if(/[?&]nofeedback/.test(q))localStorage.removeItem(k);if(localStorage.getItem(k)){var s=document.createElement("script");s.src="feedback.js?v=1";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(s);});}}catch(e){}})();</script>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js?v=170" } }</script>
 </head>
 <body>
@@ -539,7 +541,6 @@
 
         <div class="actions">
           <a class="btn" id="orderBtn" href="#">Buy in <span id="ctaColour">Black</span> &mdash; <span class="js-price">CA$39</span></a>
-          <a class="btn outline" id="msgBtn" href="#" target="_blank" rel="noopener">Message us</a>
         </div>
         <ul class="assure label">
           <li>Secure checkout with Stripe</li>
@@ -717,9 +718,7 @@
         <li><a href="#buy" data-pick="navy">Navy, <span class="js-price">CA$39</span></a></li>
       </ul></div>
       <div><p class="label muted">Contact</p><ul>
-        <li><a id="mailLink" href="#">Email</a></li>
-        <li><a id="msgLink" href="#" target="_blank" rel="noopener">Messenger</a></li>
-        <li><a id="fbLink" href="#" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a id="mailLink" href="#">vairumwallets@gmail.com</a></li>
       </ul></div>
       <div><p class="label muted">Help</p><ul>
         <li><a href="#details">Details</a></li>
@@ -971,9 +970,8 @@ document.querySelectorAll("#featRows .row").forEach((r) => (r.onclick = () => se
 setFeature(0);
 document.querySelectorAll(".js-price").forEach((el) => (el.textContent = SHOP.price));
 document.querySelectorAll(".js-ship, #shipNote").forEach((el) => (el.textContent = SHOP.shipNote));
-$("msgBtn").href = $("msgLink").href = SHOP.messenger;
 $("mailLink").href = `mailto:${SHOP.email}`;
-$("fbLink").href = SHOP.facebook;
+$("mailLink").textContent = SHOP.email;
 $("yr").textContent = new Date().getFullYear();
 setColour("black");
 
