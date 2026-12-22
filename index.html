@@ -93,7 +93,23 @@
   /* Opening: half-width object stage + buy column */
   .open { display: grid; grid-template-columns: 1fr 1fr; min-height: min(calc(100svh - 112px), 900px); }
   .stage { position: relative; background: var(--stage); display: grid; place-items: center; overflow: hidden; border-right: 1px solid var(--stone); }
-  .stage > img { width: min(86%, 760px); aspect-ratio: 1; object-fit: contain; transition: opacity .3s ease; }
+  .shot { position: relative; width: min(86%, 760px); aspect-ratio: 1; }
+  .shot > img { width: 100%; height: 100%; object-fit: contain; transition: opacity .3s ease; }
+  /* Feature callouts drawn over the angled photo (gallery slide 4) */
+  .callouts { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  .stage.show-callouts .callouts { opacity: 1; transition-delay: .25s; }
+  .callouts svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .callouts line { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .callouts circle { fill: var(--stage); stroke: var(--ink); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+  .co { position: absolute; display: grid; gap: 2px; white-space: nowrap; }
+  .co b { font: 400 11px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .co span { font-size: 12px; color: var(--muted); }
+  .co[data-a="l"] { transform: translate(6px, -50%); }
+  .co[data-a="r"] { transform: translate(calc(-100% - 6px), -50%); text-align: right; }
+  .co[data-a="t"] { transform: translate(-50%, calc(-100% - 4px)); text-align: center; }
+  .co[data-a="b"] { transform: translate(-50%, 4px); text-align: center; }
+  .thumbs button.is-info { position: relative; }
+  .thumbs button.is-info::after { content: "i"; position: absolute; right: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); color: var(--reverse); font: 400 10px/16px var(--mono); text-align: center; }
   .thumbs { position: absolute; left: var(--edge); top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
   .thumbs button { width: 64px; height: 64px; padding: 0; background: var(--stage); border: 1px solid var(--stone); cursor: pointer; transition: border-color .3s; }
   .thumbs button[aria-pressed="true"] { border-color: var(--ink); }
@@ -139,12 +155,12 @@
   .how-intro { margin-top: 28px; }
   .study { position: sticky; top: 112px; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: end; }
   .study figure { background: var(--stage); aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden; }
-  .study figure { position: relative; }
+  .study figure { position: relative; width: min(100%, calc((100svh - 112px - 56px) * .8)); }
   .study figure > img { width: 92%; aspect-ratio: 1; object-fit: contain; transition: opacity .3s ease; }
   .study figure .fan { position: absolute; left: -9%; top: 50%; width: 118%; transform: translateY(-50%); background: transparent; }
-  .study figure[data-mode="fan"] > img, .study figure[data-mode="photo"] .fan { display: none; }
+  .study figure:not([data-mode="fan"]) .fan { display: none; }
   .fan-btn { position: absolute; left: 16px; bottom: 16px; }
-  .study figure[data-mode="photo"] .fan-btn { display: none; }
+  .study figure:not([data-mode="fan"]) .fan-btn { display: none; }
   .lockup { cursor: pointer; }
   .study h3 { margin: 14px 0 12px; font: 500 40px/1 var(--display); letter-spacing: -.01em; text-wrap: balance; }
 
@@ -167,11 +183,12 @@
   .lk-mark text, .lk-en { opacity: 0; }
   .lk-en { font: 500 26px/1 "Bodoni Moda", Georgia, serif; letter-spacing: .55em; align-self: end; }
   .lk-ta { width: 170px; height: 52px; overflow: visible; align-self: start; }
-  .lk-ta text { font: 400 40px "Noto Serif Tamil", serif; fill: transparent; stroke: var(--ink); stroke-width: .8; stroke-dasharray: 220; stroke-dashoffset: 220; }
+  /* The dash must be longer than the longest letter outline, or part of it shows before the animation starts */
+  .lk-ta text { font: 400 40px "Noto Serif Tamil", serif; fill: transparent; stroke: var(--ink); stroke-width: .8; stroke-dasharray: 340; stroke-dashoffset: 340; opacity: 0; }
   .lockup.play .lk-mark path { animation: draw 1.4s cubic-bezier(.6,.1,.3,1) forwards; }
   .lockup.play .lk-mark text { animation: fade .6s ease 1.1s forwards; }
   .lockup.play .lk-en { animation: settle 1s cubic-bezier(.2,.8,.2,1) 1.3s forwards; }
-  .lockup.play .lk-ta text { animation: write 2.4s cubic-bezier(.45,.05,.35,1) 2s forwards, ink .8s ease 4s forwards; }
+  .lockup.play .lk-ta text { animation: write 3s cubic-bezier(.45,.05,.35,1) 2s forwards, fade .6s ease 2s forwards, ink .8s ease 4.8s forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes fade { to { opacity: 1; } }
   @keyframes settle { from { opacity: 0; letter-spacing: .55em; } to { opacity: 1; letter-spacing: .2em; } }
@@ -225,6 +242,107 @@
   .dock .dock-dots button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 3px var(--ink); }
   .dock-right { display: flex; align-items: center; gap: 14px; }
 
+
+  /* Flat wallet: the real upright front/back photos with cards that rise out of the top.
+     Used by the hero (animated) and by "How it works" (static). */
+  .flat { position: relative; aspect-ratio: 499 / 760; }
+  .flat-cards, .flat-body { position: absolute; inset: 0; }
+  .flat-cards { z-index: 0; }   /* cards stay behind the wallet */
+  .flat-press { position: absolute; inset: 0; z-index: 1; perspective: 1600px; }
+  .flat-body { transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; background: var(--img) center / contain no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.back { transform: rotateY(180deg); }
+  .card { position: absolute; left: 10.5%; top: 5%; width: 79%; height: 72%; border-radius: 7% / 4.6%; z-index: calc(10 - var(--i));
+    background: linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%), var(--bg); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.08); }
+  .card::after { content: attr(data-n); position: absolute; right: 7%; top: 2.2%; font: 400 10px/1 var(--mono); color: rgba(0,0,0,.55); }
+  .card[data-dark]::after { color: rgba(255,255,255,.7); }
+  .flat.is-open .card, .flat.numbered .card { transform: translate(calc(var(--i) * 1.6%), calc(-15% - var(--i) * 5.6%)); }
+  .flat:not(.numbered) .card::after { content: none; }
+
+  /* Hero: an 8-second loop. The wallet floats in, flips to show its back, clicks, and fans its cards.
+     Each loop shows the next colour. */
+  .hero { --loop: 8s; position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; height: min(calc(100svh - 112px), 920px); min-height: 600px; padding: 0 var(--edge); overflow: hidden; border-top: 0; background: radial-gradient(70% 80% at 66% 48%, #fff 0%, #fff 30%, var(--canvas) 100%); }
+  .hero-gem { position: absolute; left: 66%; top: 50%; width: min(118vh, 1180px); aspect-ratio: 1; transform: translate(-50%, -52%); color: #d9d5cd; pointer-events: none; }
+  .hero-gem path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s cubic-bezier(.6,.1,.3,1) calc(var(--d, 0) * 80ms + 200ms) forwards, facet 8s ease-in-out calc(var(--d, 0) * 450ms + 2.6s) infinite; }
+  @keyframes facet { 0%, 100% { stroke: currentColor; } 8% { stroke: #b9b2a5; } 16% { stroke: currentColor; } }
+  .hero-copy { position: relative; z-index: 2; align-self: end; padding-bottom: 80px; max-width: 540px; opacity: 0; animation: rise 1s cubic-bezier(.2,.8,.2,1) .5s forwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .hero-copy h2 { font: 500 clamp(58px, 7vw, 108px)/.88 var(--display); letter-spacing: -.015em; margin: 18px 0 22px; text-wrap: balance; }
+  .hero-copy .actions { margin-top: 30px; align-items: center; gap: 20px; }
+  .hero-copy .actions .btn { flex: 0 0 auto; }
+  .hero-stage { position: relative; z-index: 1; height: 100%; display: grid; place-items: center; perspective: 1600px; }
+  .hero-float { position: relative; height: 52%; margin-top: 16%; animation: float 3.2s ease-in-out infinite alternate; }
+  .hero .flat { height: 100%; animation: heroEnter var(--loop) cubic-bezier(.3,.7,.3,1) infinite; }
+  .hero .flat-body { animation: heroSpin var(--loop) infinite; }
+  .hero .flat-press { animation: heroPress var(--loop) infinite; }
+  .hero .card { opacity: 0; animation: heroCard var(--loop) infinite calc(var(--i) * 55ms); }
+  .hero .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.42) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; animation: heroShine var(--loop) infinite; }
+  .hero-ring { position: absolute; left: 17%; top: 91%; width: 22%; aspect-ratio: 1; margin: -11% 0 0 -11%; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; animation: heroRing var(--loop) infinite; }
+  .hero-shadow { position: absolute; left: 50%; bottom: -9%; width: 88%; height: 7%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.2), transparent); animation: shadow 3.2s ease-in-out infinite alternate, heroEnterShadow var(--loop) infinite; }
+  .glint { position: absolute; width: 7%; aspect-ratio: 1; opacity: 0; color: var(--ink); animation: glint var(--loop) infinite calc(var(--d) * 140ms); }
+  .glint svg { width: 100%; height: 100%; display: block; }
+  @keyframes float { from { transform: translateY(-1.6%); } to { transform: translateY(1.6%); } }
+  @keyframes shadow { from { opacity: .55; scale: .9 1; } to { opacity: 1; scale: 1.04 1; } }
+  @keyframes heroEnter { 0% { opacity: 0; transform: translateY(5%) scale(.96); } 9%, 89% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(-3%) scale(.98); } }
+  @keyframes heroEnterShadow { 0% { visibility: hidden; } 4%, 92% { visibility: visible; } 97%, 100% { visibility: hidden; } }
+  @keyframes heroSpin { 0% { transform: rotateY(-75deg); } 11%, 15% { transform: rotateY(0deg); animation-timing-function: cubic-bezier(.65,0,.35,1); } 41%, 100% { transform: rotateY(360deg); } }
+  @keyframes heroShine { 0%, 15% { background-position: 160% 0; } 40%, 100% { background-position: -60% 0; } }
+  @keyframes heroPress { 0%, 44% { transform: none; } 45.5% { transform: translateY(1.4%); } 48%, 100% { transform: none; } }
+  @keyframes heroRing { 0%, 44% { opacity: 0; transform: scale(.4); } 44.6% { opacity: .9; transform: scale(.4); } 53%, 100% { opacity: 0; transform: scale(1.9); } }
+  @keyframes heroCard {
+    0%, 45% { opacity: 0; transform: none; }
+    45.4% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.2,.9,.3,1.15); }
+    55%, 79% { opacity: 1; transform: translate(calc(var(--i) * 1.6%), calc(-15% - var(--i) * 5.6%)); animation-timing-function: cubic-bezier(.5,0,.6,1); }
+    85.5% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
+  @keyframes glint { 0%, 54% { opacity: 0; transform: scale(0) rotate(0deg); } 58% { opacity: 1; transform: scale(1) rotate(45deg); } 66%, 100% { opacity: 0; transform: scale(0) rotate(90deg); } }
+  .hero-ticker { position: absolute; right: var(--edge); bottom: 28px; z-index: 2; display: flex; gap: 18px; }
+  .hero-ticker span { color: var(--muted); transition: color .4s; padding-bottom: 4px; border-bottom: 1px solid transparent; }
+  .hero-ticker span.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .hero-scroll { position: absolute; left: 50%; bottom: 20px; z-index: 2; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; text-decoration: none; color: var(--muted); }
+  .hero-scroll i { width: 1px; height: 34px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 40% no-repeat, var(--stone); animation: scrollcue 1.8s ease-in-out infinite; }
+  @keyframes scrollcue { from { background-position: 0 -20px; } to { background-position: 0 40px; } }
+  .hero.paused .hero-stage, .hero.paused .hero-stage * { animation-play-state: paused !important; }
+
+  /* "How it works" panels: one per feature, all in the selected colour */
+  .panel { position: absolute; inset: 0; display: none; }
+  .study figure[data-mode="cards"] .p-cards, .study figure[data-mode="rfid"] .p-rfid,
+  .study figure[data-mode="pockets"] .p-pockets, .study figure[data-mode="leather"] .p-leather { display: grid; }
+  .panel .tag { position: absolute; left: 16px; bottom: 16px; }
+  .p-cards { place-items: center; padding-top: 14%; }
+  .p-cards .flat { height: 66%; }
+  .p-rfid { place-items: center; }
+  .p-rfid .flat { position: absolute; left: 50%; top: 50%; height: 56%; transform: translate(-10%, -50%); }
+  .rfid-waves { position: absolute; left: 8%; top: 50%; width: 44%; aspect-ratio: 1; transform: translateY(-50%); overflow: visible; }
+  .rfid-waves path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; transform-box: view-box; transform-origin: 14% 50%; animation: wave 2.4s cubic-bezier(.2,.6,.4,1) infinite; animation-delay: calc(var(--d) * .8s); opacity: 0; }
+  @keyframes wave { 0% { opacity: 0; transform: scale(.35); } 15% { opacity: .9; } 70% { opacity: .5; } 100% { opacity: 0; transform: scale(1); } }
+  .rfid-reader { fill: var(--stage); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .rfid-x { position: absolute; left: 47%; top: 50%; width: 28px; height: 28px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); color: var(--reverse); display: grid; place-items: center; font: 400 14px/1 var(--mono); }
+  .p-rfid .lbl-a, .p-rfid .lbl-b { position: absolute; top: calc(50% + 70px); }
+  .p-rfid .lbl-a { left: 9%; } .p-rfid .lbl-b { left: 60%; top: 80%; }
+  .p-pockets { grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; padding: 0 10%; }
+  .p-pockets .side { position: relative; display: grid; justify-items: center; gap: 14px; }
+  .p-pockets .flat { width: 100%; }
+  .pin { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--stage); border: 1.5px solid var(--ink); }
+  .pin::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--ink); animation: pinpulse 1.8s ease-in-out infinite; }
+  @keyframes pinpulse { 50% { transform: scale(.4); } }
+  .p-leather { grid-template-rows: 1fr auto; }
+  .leather-zoom { background: var(--img) 90% 93% / 200% auto no-repeat; }
+  .swatches { display: flex; gap: 10px; padding: 16px; justify-content: flex-start; background: var(--stage); }
+  .swatches button { display: grid; justify-items: center; gap: 6px; background: none; border: 0; cursor: pointer; }
+  .swatches i { width: 44px; height: 44px; border-radius: 50%; background: var(--img) 50% 45% / 600% auto no-repeat; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .swatches button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--stage), 0 0 0 3px var(--ink); }
+
+  /* Header wordmark on touch screens: VAIRUM stays, வைரம் writes in to its right, then fades (every 30 s) */
+  @media (hover: none), (max-width: 900px) {
+    .brand:hover .wordmark .en { opacity: 1; transform: none; }
+    .brand:hover .wordmark .ta { opacity: 0; }
+    .wordmark { display: inline-flex; align-items: center; gap: 10px; }
+    .wordmark > * { grid-area: auto; }
+    .wordmark .ta { font-size: 15px; transform: none; opacity: 0; clip-path: inset(0 100% 0 0); transition: none; }
+    .brand.write .wordmark .ta { animation: taWrite 4.4s ease forwards; }
+    @keyframes taWrite { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 40% { clip-path: inset(0 0 0 0); } 72% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
+  }
+
   @media (max-width: 1100px) {
     .how { grid-template-columns: 1fr; gap: 48px; }
     .study { position: static; grid-template-columns: 1fr; max-width: 560px; }
@@ -235,8 +353,16 @@
     .nav { grid-template-columns: 1fr auto; }
     .nav ul { display: none; }
     .open { grid-template-columns: 1fr; min-height: 0; }
+    .hero { grid-template-columns: 1fr; height: auto; min-height: calc(100svh - 112px); align-content: start; padding-top: 8px; }
+    .hero-stage { order: -1; height: 50svh; min-height: 330px; }
+    .hero-copy { padding-bottom: 76px; }
+    .hero-copy h2 { font-size: 60px; margin: 14px 0 16px; }
+    .hero-gem { left: 50%; top: calc(8px + 25svh); width: 150vw; transform: translate(-50%, -50%); }
+    .hero-ticker { left: var(--edge); right: auto; bottom: 28px; }
+    .hero-scroll { display: none; }
+    .study figure { width: 100%; }
     .stage { border-right: 0; border-bottom: 1px solid var(--stone); padding-bottom: 76px; }
-    .stage > img { width: 84%; }
+    .shot { width: 84%; }
     .thumbs { top: auto; bottom: 16px; left: var(--edge); transform: none; grid-auto-flow: column; }
     .thumbs button { width: 52px; height: 52px; }
     .stage .counter { bottom: 34px; }
@@ -268,8 +394,11 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     .lk-mark path, .lk-ta text { stroke-dashoffset: 0; }
-    .lk-mark text, .lk-en { opacity: 1; }
+    .lk-mark text, .lk-en, .lk-ta text { opacity: 1; }
     .lk-ta text { fill: var(--ink); stroke-width: 0; }
+    .hero .card, .hero-copy { opacity: 1; }
+    .hero-gem path { stroke-dashoffset: 0; }
+    .hero-ring, .glint { display: none; }
   }
 </style>
 <script>/* Dev feedback tool: on with ?feedback, off with ?nofeedback. Customers never load it. */
@@ -303,9 +432,48 @@
 </header>
 
 <main id="top">
+  <section class="hero" id="hero" aria-label="Vairum, the slim card wallet">
+    <svg class="hero-gem" viewBox="0 0 120 120" aria-hidden="true"><path pathLength="1" style="--d:0" d="M30 14 H90 L112 42 L60 110 L8 42 Z"/><path pathLength="1" style="--d:1" d="M8 42 H112"/><path pathLength="1" style="--d:2" d="M30 14 L38 42"/><path pathLength="1" style="--d:3" d="M60 14 L38 42"/><path pathLength="1" style="--d:4" d="M60 14 L82 42"/><path pathLength="1" style="--d:5" d="M90 14 L82 42"/><path pathLength="1" style="--d:6" d="M38 42 L60 110"/><path pathLength="1" style="--d:7" d="M82 42 L60 110"/><path pathLength="1" style="--d:8" d="M8 42 L60 110"/><path pathLength="1" style="--d:9" d="M112 42 L60 110"/><path pathLength="1" style="--d:10" d="M60 14 V42"/></svg>
+    <div class="hero-copy">
+      <p class="label muted">Vairum &middot; <span lang="ta">வைரம்</span> means diamond</p>
+      <h2>Cut like a diamond.</h2>
+      <p class="body muted">A slim aluminum card case in a genuine leather sleeve. One click fans out up to seven cards.</p>
+      <div class="actions"><a class="btn" href="#buy">Shop &mdash; <span class="js-price">CA$39</span></a><a class="link" href="#how">How it works</a></div>
+    </div>
+    <div class="hero-stage" aria-hidden="true">
+      <div class="hero-float">
+        <span class="hero-shadow"></span>
+        <div class="flat " data-flat><div class="flat-cards"><i class="card" style="--i:0;--bg:#2f3640" data-dark></i><i class="card" style="--i:1;--bg:#dfe3e6"></i><i class="card" style="--i:2;--bg:#9dbfa5"></i><i class="card" style="--i:3;--bg:#f3f3f0"></i><i class="card" style="--i:4;--bg:#7aa0d4"></i><i class="card" style="--i:5;--bg:#ece6d6"></i><i class="card" style="--i:6;--bg:#c9d2dc"></i></div><div class="flat-press"><div class="flat-body"><div class="face front" data-face="front"></div><div class="face back" data-face="back"></div></div></div><span class="hero-ring"></span></div>
+        <span class="glint" style="left:2%;top:-30%;--d:0"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="currentColor"/></svg></span>
+        <span class="glint" style="left:88%;top:-14%;--d:1"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="currentColor"/></svg></span>
+        <span class="glint" style="left:98%;top:42%;--d:2"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="currentColor"/></svg></span>
+        <span class="glint" style="left:-12%;top:58%;--d:3"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="currentColor"/></svg></span>
+      </div>
+    </div>
+    <div class="hero-ticker label" aria-hidden="true"><span data-c="black" class="on">Black</span><span data-c="brown">Brown</span><span data-c="navy">Navy</span></div>
+    <a class="hero-scroll label" href="#buy"><span>Scroll</span><i></i></a>
+  </section>
+
   <div class="open" id="buy">
     <div class="stage">
-      <img id="stageImg" src="img/black-angle.jpg" alt="Vairum wallet in black" width="1600" height="1600" fetchpriority="high">
+      <div class="shot">
+        <img id="stageImg" src="img/black-fan.jpg" alt="Black wallet with cards fanned out" width="1600" height="1600" fetchpriority="high">
+        <div class="callouts" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="40" y1="23.5" x2="35" y2="13"/>
+            <line x1="58" y1="37" x2="74" y2="31"/>
+            <line x1="36" y1="61" x2="28" y2="72"/>
+            <line x1="62" y1="57" x2="76" y2="62"/>
+            <line x1="51" y1="77" x2="51" y2="87"/>
+            <circle cx="40" cy="23.5" r=".9"/><circle cx="58" cy="37" r=".9"/><circle cx="36" cy="61" r=".9"/><circle cx="62" cy="57" r=".9"/><circle cx="51" cy="77" r=".9"/>
+          </svg>
+          <div class="co" data-a="t" style="left:35%;top:13%"><b>Card slot</b><span>Up to 7 cards</span></div>
+          <div class="co" data-a="l" style="left:74%;top:31%"><b>Front pocket</b><span>Cash or a pass</span></div>
+          <div class="co" data-a="b" style="left:28%;top:72%"><b>Metal case</b><span>RFID blocking</span></div>
+          <div class="co" data-a="l" style="left:76%;top:62%"><b>Leather</b><span>Genuine</span></div>
+          <div class="co" data-a="b" style="left:51%;top:87%"><b>Trigger</b><span>One click to fan</span></div>
+        </div>
+      </div>
       <div class="thumbs" id="thumbs" role="group" aria-label="Photos"></div>
       <span class="counter label muted" id="counter">1 / 4</span>
     </div>
@@ -361,9 +529,34 @@
       </div>
       <div class="study" role="tabpanel" aria-live="polite">
         <figure id="featFig" data-mode="fan">
-          <img id="featImg" src="img/navy-fan.jpg" alt="Navy Vairum wallet with cards fanned out" loading="lazy" width="1600" height="1600">
           <div class="fan" data-fan="click" role="button" tabindex="0" aria-label="Press the trigger to fan the cards out"></div>
           <button class="btn small fan-btn" id="fanBtn" type="button">Press the trigger</button>
+          <div class="panel p-cards" role="img" aria-label="The wallet with seven cards fanned out, numbered 1 to 7">
+            <div class="flat numbered" data-flat><div class="flat-cards"><i class="card" style="--i:0;--bg:#2f3640" data-dark data-n="1"></i><i class="card" style="--i:1;--bg:#dfe3e6" data-n="2"></i><i class="card" style="--i:2;--bg:#9dbfa5" data-n="3"></i><i class="card" style="--i:3;--bg:#f3f3f0" data-n="4"></i><i class="card" style="--i:4;--bg:#7aa0d4" data-n="5"></i><i class="card" style="--i:5;--bg:#ece6d6" data-n="6"></i><i class="card" style="--i:6;--bg:#c9d2dc" data-n="7"></i></div><div class="flat-press"><div class="flat-body"><div class="face front" data-face="front"></div></div></div></div>
+            <span class="tag label muted">6 to 8 cards, depending on embossed numbers</span>
+          </div>
+          <div class="panel p-rfid" role="img" aria-label="A card reader's signal stops at the wallet's metal case">
+            <svg class="rfid-waves" viewBox="0 0 100 100" aria-hidden="true">
+              <rect class="rfid-reader" x="2" y="36" width="14" height="28" rx="3"/>
+              <path style="--d:0" d="M69.2 3.7 A72 72 0 0 1 69.2 96.3"/><path style="--d:1" d="M69.2 3.7 A72 72 0 0 1 69.2 96.3"/><path style="--d:2" d="M69.2 3.7 A72 72 0 0 1 69.2 96.3"/>
+            </svg>
+            <div class="flat " data-flat><div class="flat-press"><div class="flat-body"><div class="face front" data-face="front"></div></div></div></div>
+            <span class="rfid-x" aria-hidden="true">&times;</span>
+            <span class="label muted lbl-a">Card reader</span>
+            <span class="label lbl-b">Signal blocked</span>
+          </div>
+          <div class="panel p-pockets" role="img" aria-label="Front and back of the wallet, with the front pocket and back pocket marked">
+            <div class="side"><div class="flat " data-flat><div class="flat-press"><div class="flat-body"><div class="face front" data-face="front"></div></div><span class="pin" style="left:52%;top:24%"></span></div></div><p class="label">Front pocket</p></div>
+            <div class="side"><div class="flat " data-flat><div class="flat-press"><div class="flat-body"><div class="face front" data-face="back"></div></div><span class="pin" style="left:50%;top:7%"></span></div></div><p class="label">Back pocket</p></div>
+          </div>
+          <div class="panel p-leather">
+            <div class="leather-zoom" data-zoom role="img" aria-label="Close-up of the leather, stitching and diamond logo"></div>
+            <div class="swatches" role="group" aria-label="Colour">
+              <button type="button" data-colour="black" aria-pressed="true"><i style="--img:url(img/hero/black-front.webp)"></i><span class="label">Black</span></button>
+              <button type="button" data-colour="brown" aria-pressed="false"><i style="--img:url(img/hero/brown-front.webp)"></i><span class="label">Brown</span></button>
+              <button type="button" data-colour="navy" aria-pressed="false"><i style="--img:url(img/hero/navy-front.webp)"></i><span class="label">Navy</span></button>
+            </div>
+          </div>
         </figure>
         <div>
           <p class="label muted" id="featNum">01 / 05</p>
@@ -420,24 +613,37 @@
         <div class="spec"><dt class="label muted">Shipping</dt><dd class="js-ship"></dd></div>
         <div class="spec"><dt class="label muted">Pickup</dt><dd>Newcastle, Ontario (Clarington)</dd></div>
       </dl>
-      <div class="drawing" aria-label="Line drawing of the wallet: 10.8 cm long, 6.8 cm wide, 1.2 cm thick">
-        <svg viewBox="0 0 460 330" role="img" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25">
-          <!-- front view, 3 px per mm: 108 x 68 mm -->
-          <rect x="40" y="40" width="324" height="204" rx="6"/>
-          <path d="M120 244 L364 70" stroke-dasharray="3 3"/>
-          <rect x="22" y="196" width="18" height="34" rx="2"/>
-          <use href="#mark" x="318" y="198" width="30" height="30" stroke="none"/>
-          <!-- width dimension -->
-          <path d="M40 30 V18 M364 30 V18 M40 22 H364" stroke-width="1"/>
-          <text x="202" y="14" text-anchor="middle" stroke="none">10.8 CM</text>
-          <!-- height dimension -->
-          <path d="M374 40 H392 M374 244 H392 M386 40 V244" stroke-width="1"/>
-          <text x="398" y="146" stroke="none">6.8 CM</text>
-          <!-- edge view: 108 x 12 mm -->
-          <rect x="40" y="280" width="324" height="36" rx="5"/>
-          <path d="M374 280 H392 M374 316 H392 M386 280 V316" stroke-width="1"/>
-          <text x="398" y="302" stroke="none">1.2 CM</text>
-          <text x="40" y="270" stroke="none">EDGE</text>
+      <div class="drawing" role="img" aria-label="Line drawing of the wallet, front and edge: 6.8 cm wide, 10.8 cm tall, 1.2 cm thick, with the trigger at the bottom left and the diamond logo at the bottom right">
+        <svg viewBox="0 0 420 420" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25">
+          <!-- Front view drawn from the real wallet, upright, 3 px per mm: 68 x 108 mm -->
+          <g transform="translate(70 50)">
+            <!-- aluminum case: only the trigger shows, through the cut-out at the bottom left -->
+            <path d="M10 270 H47 Q51 270 53 274 L59 289 V316 H10 Z" fill="var(--stone)"/>
+            <path d="M16 303 H44" stroke-width="1"/>
+            <!-- leather sleeve -->
+            <path d="M4 0 H200 Q204 0 204 4 V316 Q204 320 200 320 H66 L43 268 Q41 264 37 264 H0 V4 Q0 0 4 0 Z" fill="var(--stone-soft)"/>
+            <path d="M8 7 H197 V313 H71 L49 261 Q47 257 42 257 H7 Z" stroke-dasharray="3 3" stroke-width="1"/>
+            <!-- front pocket: opens along the diagonal, stitched down the right -->
+            <path d="M6 5 L192 124 V316"/>
+            <path d="M14 16 L186 126 V312" stroke-dasharray="3 3" stroke-width="1"/>
+            <use href="#mark" x="136" y="264" width="34" height="34" stroke="none"/>
+            <text x="120" y="206" text-anchor="middle" stroke="none">FRONT POCKET</text>
+          </g>
+          <!-- dimensions -->
+          <path d="M70 40 V28 M274 40 V28 M70 33 H274" stroke-width="1"/>
+          <text x="172" y="22" text-anchor="middle" stroke="none">6.8 CM</text>
+          <path d="M60 50 H46 M60 370 H46 M51 50 V370" stroke-width="1"/>
+          <text x="40" y="210" text-anchor="middle" stroke="none" transform="rotate(-90 40 210)">10.8 CM</text>
+          <!-- trigger callout -->
+          <path d="M100 352 V392" stroke-width="1"/>
+          <circle cx="100" cy="352" r="2.5" fill="currentColor" stroke="none"/>
+          <text x="100" y="406" text-anchor="middle" stroke="none">TRIGGER</text>
+          <!-- edge view: 12 x 108 mm -->
+          <text x="348" y="40" text-anchor="middle" stroke="none">EDGE</text>
+          <rect x="330" y="50" width="36" height="320" rx="6" fill="var(--stone-soft)"/>
+          <path d="M336 56 V364" stroke-dasharray="3 3" stroke-width="1"/>
+          <path d="M330 380 V394 M366 380 V394 M330 389 H366" stroke-width="1"/>
+          <text x="348" y="408" text-anchor="middle" stroke="none">1.2 CM</text>
         </svg>
       </div>
     </div>
@@ -536,28 +742,15 @@ const SHOP = {
   messenger: "https://m.me/61584223567489",
 };
 
-const GALLERY = {
-  black: [
-    ["img/black-angle.jpg", "Vairum wallet in black"],
-    ["img/black-fan.jpg", "Black wallet with cards fanned out"],
-    ["img/black-front.jpg", "Black wallet, front"],
-    ["img/desk-black.jpg", "Black wallet on a desk"],
-    ["img/features.jpg", "Feature diagram"],
-  ],
-  brown: [
-    ["img/brown-angle.jpg", "Vairum wallet in brown"],
-    ["img/brown-fan.jpg", "Brown wallet with cards fanned out"],
-    ["img/brown-front.jpg", "Brown wallet, front"],
-    ["img/brown-back.jpg", "Brown wallet, back"],
-    ["img/desk-brown.jpg", "Brown wallet on a desk"],
-  ],
-  navy: [
-    ["img/navy-angle.jpg", "Vairum wallet in navy"],
-    ["img/navy-fan.jpg", "Navy wallet with cards fanned out"],
-    ["img/features.jpg", "Feature diagram"],
-    ["img/colours.jpg", "All three colours"],
-  ],
-};
+// Every colour shows the same four shots, so switching colour only changes the leather.
+const SHOTS = [
+  ["fan", "with cards fanned out"],
+  ["angle", ""],
+  ["front", "front"],
+  ["angle", "features", "info"],   // angled photo with feature callouts drawn over it
+];
+const GALLERY = Object.fromEntries(["black", "brown", "navy"].map((c) => [c, SHOTS.map(([shot, what, kind]) =>
+  [`img/${c}-${shot}.jpg`, `${c[0].toUpperCase() + c.slice(1)} Vairum wallet${what ? ", " + what : ""}`, kind])]));
 
 // Fan animation layers, made by scripts/fan_cards.py (see img/fan/layers.json).
 // Boxes are left, top, right, bottom in % of the square; rest = slide-in offset.
@@ -574,13 +767,13 @@ const FAN = {
   trigger: [51.25, 75.62],
 };
 
-// "How it works" index: each row shows one real photo (row 1 shows the fan animation).
+// "How it works": each row has its own panel, drawn in the selected colour.
 const FEATURES = [
-  ["Quick-access trigger", "Push the trigger at the base and your cards slide up in a staggered fan, so you can see each one and pull the one you need.", "img/navy-fan.jpg", "Navy Vairum wallet with cards fanned out"],
-  ["Holds up to 7 cards", "The aluminum case holds 6 to 8 cards, depending on how many have raised (embossed) numbers. They stay protected and in order, without bending.", "img/features.jpg", "Diagram of the Vairum wallet showing the front card slot, back card slot, aluminum case, RFID protection and quick-access trigger"],
-  ["RFID blocking", "The metal case blocks contactless skimmers, so nobody can read your tap cards through your pocket.", "img/black-angle.jpg", "Vairum wallet in black"],
-  ["Front and back pockets", "Two extra leather pockets for folded bills, a transit pass, or the card you use most.", "img/brown-back.jpg", "Brown Vairum wallet, back pocket"],
-  ["Genuine leather sleeve", "The aluminum case sits inside a genuine leather sleeve, in black, brown or navy.", "img/brown-front.jpg", "Brown Vairum wallet, front"],
+  ["Quick-access trigger", "Push the trigger at the base and your cards slide up in a staggered fan, so you can see each one and pull the one you need.", "fan"],
+  ["Holds up to 7 cards", "The aluminum case holds 6 to 8 cards, depending on how many have raised (embossed) numbers. They stay protected and in order, without bending.", "cards"],
+  ["RFID blocking", "The metal case blocks the signal contactless skimmers use, so nobody can read your tap cards through your pocket.", "rfid"],
+  ["Front and back pockets", "Two extra leather pockets, one on the front and one on the back, for folded bills, a transit pass, or the card you use most.", "pockets"],
+  ["Genuine leather sleeve", "The aluminum case sits inside a genuine leather sleeve, in black, brown or navy. Pick a colour to see it up close.", "leather"],
 ];
 
 let colour = "black";
@@ -608,8 +801,9 @@ function swap(img, src, alt) {
 }
 
 function show(i) {
-  const [src, alt] = GALLERY[colour][i];
+  const [src, alt, kind] = GALLERY[colour][i];
   swap($("stageImg"), src, alt);
+  document.querySelector(".stage").classList.toggle("show-callouts", kind === "info");
   $("counter").textContent = `${i + 1} / ${GALLERY[colour].length}`;
   $("thumbs").querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
 }
@@ -617,8 +811,9 @@ function show(i) {
 function renderThumbs() {
   const t = $("thumbs");
   t.innerHTML = "";
-  GALLERY[colour].forEach(([src, alt], i) => {
+  GALLERY[colour].forEach(([src, alt, kind], i) => {
     const b = document.createElement("button");
+    if (kind === "info") b.className = "is-info";
     b.setAttribute("aria-pressed", i === 0);
     b.setAttribute("aria-label", alt);
     b.innerHTML = `<img src="${src}" alt="" loading="lazy">`;
@@ -634,9 +829,13 @@ function setColour(c) {
   $("orderBtn").href = $("barBtn").href = orderHref(c);
   $("barBtn").setAttribute("aria-label", `Buy in ${cap(c)}`);
   document.querySelectorAll(".fan-wallet").forEach((w) => { w.src = `img/fan/wallet-${c}.webp`; w.style.cssText = fanBox(FAN.wallets[c]); });
+  document.querySelectorAll(".study [data-face]").forEach((f) => paintFace(f, c));
+  document.querySelector("[data-zoom]").style.setProperty("--img", `url(img/hero/${c}-front.webp)`);
   renderThumbs();
   show(0);
 }
+
+function paintFace(el, c) { el.style.setProperty("--img", `url(img/hero/${c}-${el.dataset.face}.webp)`); }
 
 /* ---- Fan animation: press the trigger, cards slide out in a staggered fan ---- */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -703,13 +902,12 @@ lockObs.observe(lockup);
 lockup.addEventListener("click", playLockup);
 
 function setFeature(i) {
-  const [title, text, src, alt] = FEATURES[i];
-  $("featFig").dataset.mode = i === 0 ? "fan" : "photo";
+  const [title, text, mode] = FEATURES[i];
+  $("featFig").dataset.mode = mode;
   document.querySelectorAll("#featRows .row").forEach((r, j) => r.setAttribute("aria-selected", j === i));
   $("featNum").textContent = `0${i + 1} / 0${FEATURES.length}`;
   $("featTitle").textContent = title;
   $("featText").textContent = text;
-  swap($("featImg"), src, alt);
 }
 
 document.querySelectorAll("[data-colour]").forEach((s) => (s.onclick = () => setColour(s.dataset.colour)));
@@ -722,6 +920,37 @@ $("mailLink").href = `mailto:${SHOP.email}`;
 $("fbLink").href = SHOP.facebook;
 $("yr").textContent = new Date().getFullYear();
 setColour("black");
+
+/* ---- Hero: one colour per 8-second loop; pauses when scrolled away ---- */
+const hero = $("hero");
+const heroFlat = hero.querySelector(".flat");
+const HERO_COLOURS = ["black", "brown", "navy"];
+let heroIdx = 0;
+function heroColour(i) {
+  const c = HERO_COLOURS[i];
+  hero.querySelectorAll("[data-face]").forEach((f) => paintFace(f, c));
+  hero.querySelectorAll(".hero-ticker span").forEach((t) => t.classList.toggle("on", t.dataset.c === c));
+}
+HERO_COLOURS.forEach((c) => ["front", "back"].forEach((side) => { new Image().src = `img/hero/${c}-${side}.webp`; }));
+heroColour(0);
+heroFlat.addEventListener("animationiteration", (e) => {
+  if (e.target !== heroFlat) return;
+  heroIdx = (heroIdx + 1) % HERO_COLOURS.length;
+  heroColour(heroIdx);
+});
+if (calm) heroFlat.classList.add("is-open");
+new IntersectionObserver(([e]) => hero.classList.toggle("paused", !e.isIntersecting)).observe(hero);
+document.addEventListener("visibilitychange", () => hero.classList.toggle("paused", document.hidden));
+
+/* ---- Header wordmark on touch screens: write வைரம் beside VAIRUM, every 30 s ---- */
+const brand = document.querySelector("header .brand");
+const touchHeader = matchMedia("(hover: none), (max-width: 900px)");
+function writeTamil() {
+  if (calm || !touchHeader.matches || document.hidden) return;
+  brand.classList.remove("write"); void brand.offsetWidth; brand.classList.add("write");
+}
+setTimeout(writeTamil, 1500);
+setInterval(writeTamil, 30000);
 
 // Show the floating dock once the main Buy button has scrolled out of view.
 const dock = $("dock");
