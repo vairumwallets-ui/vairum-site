@@ -322,6 +322,11 @@
   .hero-colours button[aria-pressed="true"] { border-color: var(--ink); }
   .hero-buy .btn { min-width: 240px; }
   .hero.paused .hero-stage, .hero.paused .hero-stage * { animation-play-state: paused !important; }
+  /* 3D hero (hero3d.js). Until it has drawn its first frame, the CSS wallet above stays as the fallback. */
+  .hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; touch-action: pan-y; cursor: grab; }
+  .hero-gl:active { cursor: grabbing; }
+  .hero.gl .hero-gl { visibility: visible; }
+  .hero.gl .hero-float { display: none; }
 
   /* "How it works" panels: one per feature, all in the selected colour */
   .panel { position: absolute; inset: 0; display: none; }
@@ -436,6 +441,7 @@
 </style>
 <script>/* Dev feedback tool: on with ?feedback, off with ?nofeedback. Customers never load it. */
 (function(){try{var q=location.search,k="vairum-fb-on";if(/[?&]feedback/.test(q))localStorage.setItem(k,"1");if(/[?&]nofeedback/.test(q))localStorage.removeItem(k);if(localStorage.getItem(k)){var s=document.createElement("script");s.src="feedback.js?v=1";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(s);});}}catch(e){}})();</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js?v=170" } }</script>
 </head>
 <body>
 
@@ -982,6 +988,8 @@ function heroColour(c) {
   $("heroBtn").href = orderHref(c);
 }
 function lockHero(c) { heroLocked = true; heroColour(c); }
+// The 3D hero (hero3d.js) calls this at the end of each loop.
+window.heroAdvance = () => { if (!heroLocked) heroColour(HERO_COLOURS[(heroIdx + 1) % HERO_COLOURS.length]); };
 HERO_COLOURS.forEach((c) => ["front", "back"].forEach((side) => { new Image().src = heroImg(c, side); }));
 heroColour("black");
 heroFlat.addEventListener("animationiteration", (e) => {
@@ -1009,5 +1017,6 @@ new IntersectionObserver(([e]) => {
   dock.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
 }).observe($("orderBtn"));
 </script>
+<script type="module" src="hero3d.js?v=1"></script>
 </body>
 </html>
