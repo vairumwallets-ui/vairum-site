@@ -262,7 +262,7 @@
   /* Hero (first screen): the wallet, a 3D box with real thickness, floats in, spins to show its back,
      clicks and fans its cards. One colour per 8-second loop until a colour is picked.
      The description sits top-left; colour choice and Buy sit in the same frame. */
-  .hero { --loop: 8s; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(560px, min(calc(100svh - 112px), 920px)); padding: 28px var(--edge) 24px; overflow: hidden; border-top: 0; border-bottom: 1px solid var(--stone); background: var(--stage); }
+  .hero { --loop: 8s; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: max(560px, min(calc(100svh - 112px), 920px)); padding: 28px var(--edge) 24px; overflow: hidden; border-top: 0; border-bottom: 1px solid var(--stone); background: var(--stage); }
   .hero-copy { position: relative; z-index: 2; max-width: 380px; display: grid; gap: 10px; opacity: 0; animation: rise 1s cubic-bezier(.2,.8,.2,1) .3s forwards; }
   .hero-lede { font: 400 18px/1.4 var(--sans); letter-spacing: -.005em; text-wrap: pretty; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -286,6 +286,13 @@
   .hero .flat[data-c="black"] { --leather: #1e1e1e; --side: linear-gradient(90deg, #121212, #2a2a2a 50%, #121212); }
   .hero .flat[data-c="brown"] { --leather: #7d4120; --side: linear-gradient(90deg, #5e2f15, #8e4c27 50%, #5e2f15); }
   .hero .flat[data-c="navy"] { --leather: #1f2a3c; --side: linear-gradient(90deg, #141b27, #2a374d 50%, #141b27); }
+  /* Light: each face darkens as it turns away from the viewer, and every face has a crisp edge */
+  .hero .face { box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.05); }
+  .hero .face::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  .hero .face.front::before { animation: shadeFront var(--loop) infinite; }
+  .hero .face.back::before { animation: shadeBack var(--loop) infinite; }
+  @keyframes shadeFront { 0% { opacity: .6; } 11%, 15% { opacity: .05; } 18.5% { opacity: .15; } 21% { opacity: .45; } 22.3%, 35.3% { opacity: .7; } 38% { opacity: .3; } 41% { opacity: .05; } 100% { opacity: .03; } }
+  @keyframes shadeBack { 0%, 22.3% { opacity: .7; } 25% { opacity: .3; } 28% { opacity: .08; } 31% { opacity: .02; } 33% { opacity: .25; } 35.3%, 100% { opacity: .7; } }
   .hero .card { opacity: 0; animation: heroCard var(--loop) infinite calc(var(--i) * 55ms); }
   .hero .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.36) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; -webkit-mask: var(--img) center / 100% 100% no-repeat; mask: var(--img) center / 100% 100% no-repeat; animation: heroShine var(--loop) infinite; }
   .hero-ring { position: absolute; left: 19%; top: 91%; width: 22%; aspect-ratio: 1; margin: -11% 0 0 -11%; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; animation: heroRing var(--loop) infinite; }
@@ -459,10 +466,6 @@
 
 <main id="top">
   <section class="hero" id="hero" aria-label="Vairum, the slim card wallet">
-    <div class="hero-copy">
-      <p class="label muted">Vairum &middot; <span lang="ta">வைரம்</span> means diamond</p>
-      <p class="hero-lede">A slim aluminum card case in a genuine leather sleeve. One click fans out up to seven cards.</p>
-    </div>
     <div class="hero-stage" aria-hidden="true">
       <div class="hero-float">
         <span class="hero-shadow"></span>
@@ -577,9 +580,9 @@
           <div class="panel p-leather">
             <div class="leather-zoom" data-zoom role="img" aria-label="Close-up of the leather, stitching and diamond logo"></div>
             <div class="swatches" role="group" aria-label="Colour">
-              <button type="button" data-colour="black" aria-pressed="true"><i style="--img:url(img/hero/black-front.webp?v=2)"></i><span class="label">Black</span></button>
-              <button type="button" data-colour="brown" aria-pressed="false"><i style="--img:url(img/hero/brown-front.webp?v=2)"></i><span class="label">Brown</span></button>
-              <button type="button" data-colour="navy" aria-pressed="false"><i style="--img:url(img/hero/navy-front.webp?v=2)"></i><span class="label">Navy</span></button>
+              <button type="button" data-colour="black" aria-pressed="true"><i style="--img:url(img/hero/black-front.webp?v=3)"></i><span class="label">Black</span></button>
+              <button type="button" data-colour="brown" aria-pressed="false"><i style="--img:url(img/hero/brown-front.webp?v=3)"></i><span class="label">Brown</span></button>
+              <button type="button" data-colour="navy" aria-pressed="false"><i style="--img:url(img/hero/navy-front.webp?v=3)"></i><span class="label">Navy</span></button>
             </div>
           </div>
         </figure>
@@ -860,7 +863,7 @@ function setColour(c) {
 }
 
 // Bump when the images in img/hero change, so browsers fetch the new files instead of cached ones.
-const HERO_V = "2";
+const HERO_V = "3";
 const heroImg = (c, side) => `img/hero/${c}-${side}.webp?v=${HERO_V}`;
 function paintFace(el, c) { el.style.setProperty("--img", `url(${heroImg(c, el.dataset.face)})`); }
 
