@@ -147,15 +147,7 @@ const trigger = new THREE.Group();
 const trigBody = new THREE.Mesh(
   new RoundedBoxGeometry(TRIG.right - TRIG.left, TRIG.top - TRIG.bottom, TRIG.depth, 3, 1.1), triggerMat);
 trigBody.position.set((TRIG.left + TRIG.right) / 2, (TRIG.top + TRIG.bottom) / 2, 0);
-trigger.add(trigBody);
-// grip ridges on both faces
-const ridgeGeo = new THREE.BoxGeometry(0.7, 6.5, 0.5);
-const ridgeMat = new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.5, metalness: 0.4 });
-for (const z of [TRIG.depth / 2, -TRIG.depth / 2]) for (let k = 0; k < 4; k++) {
-  const r = new THREE.Mesh(ridgeGeo, ridgeMat);
-  r.position.set(TRIG.left + 4 + k * 2.4, (TRIG.top + TRIG.bottom) / 2, z);
-  trigger.add(r);
-}
+trigger.add(trigBody); // flat and smooth, like the real wallet: no grip ridges
 spin.add(trigger);
 
 // Tap ripple on the trigger, so the click is easy to see
