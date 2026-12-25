@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vairum: Slim Pop-Up Card Wallet</title>
-<meta name="description" content="Vairum makes a slim aluminum card wallet in a genuine leather sleeve. Holds up to 7 cards, RFID-protected, one click to fan your cards out. Black, brown or navy.">
+<meta name="description" content="Vairum makes a slim aluminum card wallet in a genuine leather sleeve. Holds 7 cards, RFID-protected, one click to fan your cards out. Black, brown or navy.">
 <meta property="og:title" content="Vairum: Slim Pop-Up Card Wallet">
 <meta property="og:description" content="Seven cards, one click. A slim, RFID-protected wallet in black, brown or navy.">
 <meta property="og:image" content="https://vairum.ca/img/colours.jpg">
@@ -196,6 +196,9 @@
   @keyframes ink { to { fill: var(--ink); stroke-width: 0; } }
   .story-copy .statement { margin: 16px 0 20px; }
   .story-copy .body + .body { margin-top: 12px; }
+  .family { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--stone); line-height: 1.5; }
+  .flag-ca { flex: none; width: 28px; height: 14px; box-shadow: 0 0 0 1px var(--stone); }
+  #returnsFaq a { color: inherit; }
   .tamil { font-family: "Noto Sans Tamil", "Latha", "Nirmala UI", sans-serif; }
 
   /* Technical sheet (adapted from Bitkey) */
@@ -262,11 +265,12 @@
   /* Hero (first screen): the wallet, a 3D box with real thickness, floats in, spins to show its back,
      clicks and fans its cards. One colour per 8-second loop until a colour is picked.
      The description sits top-left; colour choice and Buy sit in the same frame. */
-  .hero { --loop: 8s; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: max(560px, min(calc(100svh - 112px), 920px)); padding: 28px var(--edge) 24px; overflow: hidden; border-top: 0; border-bottom: 1px solid var(--stone); background: var(--stage); }
-  .hero-copy { position: relative; z-index: 2; max-width: 380px; display: grid; gap: 10px; opacity: 0; animation: rise 1s cubic-bezier(.2,.8,.2,1) .3s forwards; }
-  .hero-lede { font: 400 18px/1.4 var(--sans); letter-spacing: -.005em; text-wrap: pretty; }
+  .hero { --loop: 8s; position: relative; display: grid; grid-template-columns: minmax(320px, 460px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "copy stage" "buy buy"; column-gap: 40px; height: max(560px, min(calc(100svh - 112px), 920px)); padding: 28px var(--edge) 24px; overflow: hidden; border-top: 0; border-bottom: 1px solid var(--stone); background: var(--stage); }
+  .hero-copy { grid-area: copy; align-self: center; position: relative; z-index: 2; max-width: 460px; display: grid; gap: 16px; padding-bottom: 6%; }
+  .hero-lede { font: 400 18px/1.45 var(--sans); letter-spacing: -.005em; text-wrap: pretty; color: var(--ink); opacity: .8; max-width: 400px; }
+  .hero-title { font-size: clamp(44px, 5vw, 68px); }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .hero-stage { position: relative; z-index: 1; min-height: 0; display: grid; place-items: center; }
+  .hero-stage { grid-area: stage; position: relative; z-index: 1; min-height: 0; display: grid; place-items: center; }
   .hero-float { position: relative; top: 9%; height: 62%; animation: float 3.2s ease-in-out infinite alternate; }
   .hero .flat { height: 100%; container-type: size; animation: heroEnter var(--loop) cubic-bezier(.3,.7,.3,1) infinite; }
   .hero .flat-press { animation: heroPress var(--loop) infinite; }
@@ -315,12 +319,13 @@
     45.4% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.2,.9,.3,1.15); }
     55%, 79% { opacity: 1; transform: translate(calc(var(--i) * 1.6%), calc(-15% - var(--i) * 5.6%)); animation-timing-function: cubic-bezier(.5,0,.6,1); }
     85.5% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
-  .hero-buy { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 14px 24px; padding-top: 16px; border-top: 1px solid var(--stone); }
+  .hero-buy { grid-area: buy; position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 14px 24px; padding-top: 16px; border-top: 1px solid var(--stone); }
   .hero-colours { display: flex; gap: 6px; }
   .hero-colours button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border-radius: 20px; border: 1px solid var(--stone); background: var(--stage); cursor: pointer; font: 400 12px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; transition: border-color .3s; }
   .hero-colours button i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
   .hero-colours button[aria-pressed="true"] { border-color: var(--ink); }
   .hero-buy .btn { min-width: 240px; }
+  .hero-note { margin-left: auto; }
   .hero.paused .hero-stage, .hero.paused .hero-stage * { animation-play-state: paused !important; }
   /* 3D hero (hero3d.js). Until it has drawn its first frame, the CSS wallet above stays as the fallback. */
   .hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; touch-action: pan-y; cursor: grab; }
@@ -385,7 +390,7 @@
     .buy, .buy-main { display: contents; }
     .open .buy-main > * { margin-left: var(--edge); margin-right: var(--edge); }
     .open .buy-main > .label:first-child { order: 1; margin-top: 32px; margin-bottom: 12px; }
-    .open .buy-main > h1 { order: 2; margin-bottom: 24px; }
+    .open .buy-main > h2 { order: 2; margin-bottom: 24px; }
     .open .stage { order: 3; }
     .open .buy-main > .price-row { order: 4; margin-top: 20px; }
     .open .buy-main > .colour-head { order: 5; }
@@ -393,9 +398,12 @@
     .open .buy-main > .actions { order: 7; }
     .open .buy-main > .body { order: 8; margin-top: 24px; }
     .open .buy-main > .assure { order: 9; margin-bottom: 48px; }
-    .hero { padding-top: 20px; padding-bottom: 16px; }
-    .hero-lede { font-size: 16px; }
-    .hero-float { height: 60%; }
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "copy" "stage" "buy"; height: max(520px, min(calc(100svh - 112px), 920px)); padding-top: 22px; padding-bottom: 16px; }
+    .hero-copy { align-self: start; gap: 10px; padding-bottom: 0; }
+    .hero-title { font-size: clamp(34px, 9.6vw, 44px); }
+    .hero-lede { font-size: 15px; line-height: 1.4; }
+    .hero-note { width: 100%; margin: -4px 0 0; text-align: center; }
+    .hero-float { height: 70%; top: 4%; }
     .hero-colours { width: 100%; }
     .hero-colours button { flex: 1; justify-content: center; }
     .hero-buy { padding-top: 12px; }
@@ -476,6 +484,11 @@ var FEEDBACK_ON=false;
 
 <main id="top">
   <section class="hero" id="hero" aria-label="Vairum, the slim card wallet">
+    <div class="hero-copy">
+      <p class="label muted">Slim pop-up card wallet</p>
+      <h1 class="heading hero-title">Seven cards. One&nbsp;click.</h1>
+      <p class="hero-lede">A slim aluminum wallet in a genuine leather sleeve. Press the trigger and your cards fan out, ready to pick. Blocks RFID skimming.</p>
+    </div>
     <div class="hero-stage" aria-hidden="true">
       <div class="hero-float">
         <span class="hero-shadow"></span>
@@ -489,6 +502,7 @@ var FEEDBACK_ON=false;
         <button type="button" data-hero-colour="navy" aria-pressed="false"><i style="background:#24304a"></i>Navy</button>
       </div>
       <a class="btn" id="heroBtn" href="#">Buy in <span id="heroColourName">Black</span> &mdash; <span class="js-price">CA$29</span></a>
+      <span class="hero-note label muted">Free shipping in Canada &middot; 30-day returns</span>
     </div>
   </section>
 
@@ -505,7 +519,7 @@ var FEEDBACK_ON=false;
             <line x1="51" y1="77" x2="51" y2="87"/>
             <circle cx="40" cy="23.5" r=".9"/><circle cx="58" cy="37" r=".9"/><circle cx="36" cy="61" r=".9"/><circle cx="62" cy="57" r=".9"/><circle cx="51" cy="77" r=".9"/>
           </svg>
-          <div class="co" data-a="t" style="left:35%;top:13%"><b>Card slot</b><span>Up to 7 cards</span></div>
+          <div class="co" data-a="t" style="left:35%;top:13%"><b>Card slot</b><span>Holds 7 cards</span></div>
           <div class="co" data-a="l" style="left:74%;top:31%"><b>Front pocket</b><span>Cash or a pass</span></div>
           <div class="co" data-a="b" style="left:28%;top:72%"><b>Metal case</b><span>RFID blocking</span></div>
           <div class="co" data-a="l" style="left:76%;top:62%"><b>Leather</b><span>Genuine</span></div>
@@ -521,7 +535,7 @@ var FEEDBACK_ON=false;
       <span class="label muted">One click, cards fanned</span>
       <div class="buy-main">
         <p class="label muted">The Vairum card wallet</p>
-        <h1 class="heading">Seven cards. One&nbsp;click.</h1>
+        <h2 class="heading">Choose your colour.</h2>
         <p class="body">An aluminum card case in a genuine leather sleeve, 1.2&nbsp;cm thin. Push the trigger and your cards fan out, ready to pick. It blocks RFID skimming and sits flat in a front pocket. Made for men and women.</p>
 
         <div class="price-row">
@@ -544,8 +558,8 @@ var FEEDBACK_ON=false;
         </div>
         <ul class="assure label">
           <li>Secure checkout with Stripe</li>
-          <li>Up to 7 cards &middot; RFID blocking</li>
-          <li>Free shipping, Canada only</li>
+          <li>Holds 7 cards &middot; RFID blocking</li>
+          <li>Free shipping in Canada &middot; 30-day returns</li>
         </ul>
       </div>
     </div>
@@ -557,7 +571,7 @@ var FEEDBACK_ON=false;
         <h2 class="section-title">How it works</h2>
         <div role="tablist" aria-label="Features" id="featRows">
           <button class="row" role="tab" aria-selected="true" data-feat="0"><span class="label muted">01</span><span class="label">Quick-access trigger</span><b></b></button>
-          <button class="row" role="tab" aria-selected="false" data-feat="1"><span class="label muted">02</span><span class="label">Holds up to 7 cards</span><b></b></button>
+          <button class="row" role="tab" aria-selected="false" data-feat="1"><span class="label muted">02</span><span class="label">Holds 7 cards</span><b></b></button>
           <button class="row" role="tab" aria-selected="false" data-feat="2"><span class="label muted">03</span><span class="label">RFID blocking</span><b></b></button>
           <button class="row" role="tab" aria-selected="false" data-feat="3"><span class="label muted">04</span><span class="label">Front and back pockets</span><b></b></button>
           <button class="row" role="tab" aria-selected="false" data-feat="4"><span class="label muted">05</span><span class="label">Genuine leather sleeve</span><b></b></button>
@@ -570,7 +584,7 @@ var FEEDBACK_ON=false;
           <button class="btn small fan-btn" id="fanBtn" type="button">Press the trigger</button>
           <div class="panel p-cards" role="img" aria-label="The wallet with seven cards fanned out, numbered 1 to 7">
             <div class="flat numbered" data-flat><div class="flat-cards"><i class="card" style="--i:0;--bg:#2f3640" data-dark data-n="1"></i><i class="card" style="--i:1;--bg:#dfe3e6" data-n="2"></i><i class="card" style="--i:2;--bg:#9dbfa5" data-n="3"></i><i class="card" style="--i:3;--bg:#f3f3f0" data-n="4"></i><i class="card" style="--i:4;--bg:#7aa0d4" data-n="5"></i><i class="card" style="--i:5;--bg:#ece6d6" data-n="6"></i><i class="card" style="--i:6;--bg:#c9d2dc" data-n="7"></i></div><div class="flat-press"><div class="flat-body"><div class="face front" data-face="front"></div></div></div></div>
-            <span class="tag label muted">6 to 8 cards, depending on embossed numbers</span>
+            <span class="tag label muted">7 standard cards</span>
           </div>
           <div class="panel p-rfid" role="img" aria-label="A card reader's signal stops at the wallet's metal case">
             <svg class="rfid-waves" viewBox="0 0 100 100" aria-hidden="true">
@@ -628,6 +642,7 @@ var FEEDBACK_ON=false;
         <p class="statement"><span class="tamil" lang="ta">வைரம்</span> (vairum) is the Tamil word for diamond.</p>
         <p class="body muted">We took the name, and the shape on every wallet, from our Tamil roots.</p>
         <p class="body muted">A diamond is small, hard to break, and worth keeping close. We wanted a wallet like that: slim, built to last, and something you'd carry every day.</p>
+        <p class="family label"><svg class="flag-ca" viewBox="0 0 24 12" role="img" aria-label="Canadian flag"><rect width="24" height="12" fill="#fff"/><rect width="6" height="12" fill="#d52b1e"/><rect x="18" width="6" height="12" fill="#d52b1e"/><path fill="#d52b1e" d="M12 1.6l-.86 1.6c-.1.17-.27.16-.45.06l-.62-.32.46 2.45c.1.45-.21.45-.37.26l-1.08-1.2-.18.61c-.02.08-.1.16-.23.14l-1.37-.29.36 1.31c.08.29.14.41-.08.49l-.49.23 2.36 1.92c.09.07.14.2.1.33l-.2.68c.81-.1 1.54-.23 2.36-.32.07 0 .19.11.19.2L11.8 10.4h.4l-.11-2.68c0-.09.11-.2.19-.2.82.09 1.55.22 2.36.32l-.2-.68c-.04-.13.01-.26.1-.33l2.36-1.92-.49-.23c-.22-.08-.16-.2-.08-.49l.36-1.31-1.37.29c-.13.02-.21-.06-.23-.14l-.18-.61-1.08 1.2c-.16.19-.47.19-.37-.26l.46-2.45-.62.32c-.18.1-.35.11-.45-.06z"/></svg>Family-run in Canada. We pack and ship every order ourselves.</p>
       </div>
     </div>
   </section>
@@ -639,7 +654,7 @@ var FEEDBACK_ON=false;
         <span class="label muted">Vairum card wallet &middot; specification</span>
       </div>
       <dl class="specs">
-        <div class="spec"><dt class="label muted">Capacity</dt><dd>Up to 7 cards in the case (6 to 8, depending on embossed cards), plus front and back pockets</dd></div>
+        <div class="spec"><dt class="label muted">Capacity</dt><dd>7 cards in the case, plus front and back pockets for cash or a pass</dd></div>
         <div class="spec"><dt class="label muted">Size</dt><dd>10.8 &times; 6.8 &times; 1.2 cm</dd></div>
         <div class="spec"><dt class="label muted">Weight</dt><dd>64 g</dd></div>
         <div class="spec"><dt class="label muted">Case</dt><dd>Aluminum, RFID blocking</dd></div>
@@ -691,11 +706,11 @@ var FEEDBACK_ON=false;
         <h2 class="heading">Good to know.</h2>
       </div>
       <div>
-        <details><summary>Will my cards fit?</summary><p>Any standard bank, credit, debit, ID or loyalty card fits. The aluminum case takes 6 to 8, depending on how many have raised (embossed) numbers. The front and back pockets take more.</p></details>
+        <details><summary>Will my cards fit?</summary><p>Any standard bank, credit, debit, ID or loyalty card fits. The aluminum case holds 7, and the front and back pockets take more.</p></details>
         <details><summary>Does it hold cash?</summary><p>Yes. Fold a few bills and slide them into the back pocket.</p></details>
         <details><summary>What is RFID protection?</summary><p>Tap-to-pay cards can be read by a scanner held close to them. The aluminum case blocks that signal, so your cards can only be read when you take them out.</p></details>
-        <details><summary>How does shipping work?</summary><p id="shipFaq">Shipping is free, and we ship within Canada only. You'll get an email when your order is on its way.</p></details>
-        <details><summary>What if I don't like it?</summary><p id="returnsFaq">Send it back unused within 30 days and we'll refund you.</p></details>
+        <details><summary>How does shipping work?</summary><p id="shipFaq">Shipping is free within Canada (we don't ship outside Canada yet). Orders ship within 2 business days from Ontario by Canada Post, and most arrive in 3 to 7 business days. You'll get a tracking number by email.</p></details>
+        <details><summary>What if I don't like it?</summary><p id="returnsFaq">You have 30 days from delivery. <a class="js-mail" href="mailto:vairumwallets@gmail.com?subject=Return">Email us</a> with your order number and we'll send you the return address. Send the wallet back unused and we'll refund you in full once it arrives. Return postage is paid by you, unless your wallet arrived damaged or we sent the wrong one. Then we cover it.</p></details>
       </div>
     </div>
   </section>
@@ -802,7 +817,7 @@ const FAN = {
 // "How it works": each row has its own panel, drawn in the selected colour.
 const FEATURES = [
   ["Quick-access trigger", "Push the trigger at the base and your cards slide up in a staggered fan, so you can see each one and pull the one you need.", "fan"],
-  ["Holds up to 7 cards", "The aluminum case holds 6 to 8 cards, depending on how many have raised (embossed) numbers. They stay protected and in order, without bending.", "cards"],
+  ["Holds 7 cards", "The aluminum case holds 7 standard cards. They stay protected and in order, without bending.", "cards"],
   ["RFID blocking", "The metal case blocks the signal contactless skimmers use, so nobody can read your tap cards through your pocket.", "rfid"],
   ["Front and back pockets", "Two extra leather pockets, one on the front and one on the back, for folded bills, a transit pass, or the card you use most.", "pockets"],
   ["Genuine leather sleeve", "The aluminum case sits inside a genuine leather sleeve, in black, brown or navy. Pick a colour to see it up close.", "leather"],
@@ -971,6 +986,7 @@ setFeature(0);
 document.querySelectorAll(".js-price").forEach((el) => (el.textContent = SHOP.price));
 document.querySelectorAll(".js-ship, #shipNote").forEach((el) => (el.textContent = SHOP.shipNote));
 $("mailLink").href = `mailto:${SHOP.email}`;
+document.querySelectorAll(".js-mail").forEach((a) => (a.href = `mailto:${SHOP.email}?subject=Return`));
 $("yr").textContent = new Date().getFullYear();
 setColour("black");
 
@@ -1023,6 +1039,6 @@ new IntersectionObserver(([e]) => {
   dock.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
 }).observe($("orderBtn"));
 </script>
-<script type="module" src="hero3d.js?v=4"></script>
+<script type="module" src="hero3d.js?v=5"></script>
 </body>
 </html>

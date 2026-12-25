@@ -278,7 +278,9 @@ canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 
 // ---------- loop ----------
-let running = true, elapsed = 0, last = performance.now(), loopIndex = 0;
+// the first loop starts already turned to face the visitor (skips the edge-on entry)
+const FIRST = 0.9;
+let running = true, elapsed = FIRST, last = performance.now(), loopIndex = 0;
 new IntersectionObserver(([e]) => { running = e.isIntersecting; }).observe(hero);
 
 function frame(now) {
@@ -306,7 +308,7 @@ async function start() {
     if (c === first) {
       showColour(c);
       resize();
-      render(calm ? 5 : 0);
+      render(calm ? 5 : FIRST);
       hero.classList.add("gl");          // hide the CSS version only once the 3D one has drawn
       if (calm) {
         new MutationObserver(() => { showColour(colourSource.dataset.c); render(5); })
