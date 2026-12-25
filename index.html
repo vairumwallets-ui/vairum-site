@@ -326,6 +326,15 @@
   .hero-colours button[aria-pressed="true"] { border-color: var(--ink); }
   .hero-buy .btn { min-width: 240px; }
   .hero-note { margin-left: auto; }
+  /* Desktop hero: headline, description and Buy sit together in the left column, a little above centre;
+     the wallet fills the right column. Phones keep the stacked layout (max-width: 900px below). */
+  @media (min-width: 901px) {
+    .hero { height: max(520px, min(calc(100svh - 112px), 760px)); grid-template-rows: minmax(0, 2fr) auto auto minmax(0, 3fr); grid-template-areas: ". stage" "copy stage" "buy stage" ". stage"; padding-top: 24px; padding-bottom: 24px; }
+    .hero-copy { align-self: end; padding-bottom: 0; }
+    .hero-buy { align-self: start; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 32px; padding-top: 0; border-top: 0; }
+    .hero-buy .btn { min-width: 0; width: 100%; max-width: 360px; }
+    .hero-note { margin-left: 0; }
+  }
   .hero.paused .hero-stage, .hero.paused .hero-stage * { animation-play-state: paused !important; }
   /* 3D hero (hero3d.js). Until it has drawn its first frame, the CSS wallet above stays as the fallback. */
   .hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; touch-action: pan-y; cursor: grab; }
